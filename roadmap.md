@@ -18,3 +18,6 @@
 - [x] Read-only Further source layer (communities, visitors, leads, lead details, conversations, WH match evidence)
 - [x] Admin → Further Connection UI, hourly + nightly server-side sync, Data Health section
 - [ ] Enter Further Organization API Key, confirm community mappings, validate external_lead_id ↔ WelcomeHome join on live data
+
+## OAuth branding verification
+- [x] Align public sign-in and legal branding, metadata, and direct homepage access; verify signed-out desktop/mobile views.

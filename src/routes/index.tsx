@@ -1,25 +1,18 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { AuthPage } from "@/components/auth/sign-in-page";
 
 export const Route = createFileRoute("/")({
-  ssr: false,
   head: () => ({
     meta: [
-      { title: "ONELIFE Marketing Performance Hub — Senior Living Performance Intelligence" },
-      {
-        name: "description",
-        content:
-          "ClarityIQ connects marketing, CRM, sales and occupancy data so operators can see what is actually driving performance.",
-      },
-      { property: "og:title", content: "ONELIFE Marketing Performance Hub — Performance Intelligence" },
-      {
-        property: "og:description",
-        content:
-          "One connected view of visibility, traffic, leads, tours, deposits, move-ins and occupancy.",
-      },
+      { title: "Clarity IQ — ONELIFE Marketing Performance Hub" },
+      { name: "description", content: "Private business intelligence and marketing performance reporting, connecting Google Analytics, Google Search Console and Google Ads for authorized users." },
+      { property: "og:title", content: "Clarity IQ — ONELIFE Marketing Performance Hub" },
+      { property: "og:description", content: "Private business intelligence and marketing performance reporting, connecting Google Analytics, Google Search Console and Google Ads for authorized users." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://clarityiq.life/" },
+      { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://clarityiq.life/" }],
   }),
-  beforeLoad: () => {
-    throw redirect({ to: "/overview" });
-  },
-  component: () => null,
+  component: AuthPage,
 });

@@ -2,14 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/legal/legal-page";
 
 const URL = "https://clarityiq.life/privacy";
-const DESC = "How ClarityIQ, ONELIFE Senior Living's internal performance platform, collects, uses, stores and protects data, including Google API data.";
+const DESC = "How Clarity IQ, ONELIFE Senior Living's internal performance platform, collects, uses, stores and protects data, including Google API data.";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — ClarityIQ" },
+      { title: "Privacy Policy — Clarity IQ" },
       { name: "description", content: DESC },
-      { property: "og:title", content: "Privacy Policy — ClarityIQ" },
+      { property: "og:title", content: "Privacy Policy — Clarity IQ" },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "article" },
       { property: "og:url", content: URL },
@@ -24,14 +24,14 @@ function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" updated="November 30, 2026">
       <p>
-        ClarityIQ (clarityiq.life, also shown as the ONELIFE Marketing Performance Hub) is a private, internal business
+        Clarity IQ (clarityiq.life, also shown as the ONELIFE Marketing Performance Hub) is a private, internal business
         intelligence platform operated by ONELIFE Senior Living ("ONELIFE", "we"). It is available only to employees and
         authorized partners who have been invited by an administrator. There is no public registration.
       </p>
 
       <h2>Information we collect</h2>
       <ul>
-        <li><strong>Account information:</strong> name, work email address, role, assigned communities, active status and last sign-in time. Passwords are handled by our authentication provider and are never stored in ClarityIQ's application database.</li>
+        <li><strong>Account information:</strong> name, work email address, role, assigned communities, active status and last sign-in time. Passwords are handled by our authentication provider and are never stored in Clarity IQ's application database.</li>
         <li><strong>Google account data:</strong> when an administrator connects a Google account, we receive that account's email address (via the <code>openid</code> and <code>email</code> scopes) and OAuth access and refresh tokens.</li>
         <li><strong>Google API data:</strong> reporting data from Google Search Console (search queries, pages, clicks, impressions, positions), Google Analytics 4 (sessions, users, traffic sources, landing pages, engagement, devices) and Google Ads (account, campaign, conversion-action and device performance such as impressions, clicks, cost and conversions).</li>
         <li><strong>Business system data:</strong> sales, occupancy and lead data imported from ONELIFE's CRM (WelcomeHome) and chat platform (Further), which may include prospect contact details and activity records.</li>
@@ -40,27 +40,27 @@ function PrivacyPage() {
 
       <h2>How we use information</h2>
       <p>
-        Data is used solely to provide ClarityIQ's internal reporting: dashboards, trends, forecasts and marketing performance
+        Data is used solely to provide Clarity IQ's internal reporting: dashboards, trends, forecasts and marketing performance
         analysis for ONELIFE communities, and to secure and operate the service. We do not sell data, use it for advertising,
         or build profiles of individuals.
       </p>
 
-      <h2>Google permissions and what ClarityIQ does with them</h2>
+      <h2>Google permissions and what Clarity IQ does with them</h2>
       <p>
-        Some Google permissions allow broader access than ClarityIQ uses. ClarityIQ performs only the operations below and
+        Some Google permissions allow broader access than Clarity IQ uses. Clarity IQ performs only the operations below and
         never creates, changes or deletes anything in your Google accounts.
       </p>
       <ul>
         <li><strong>Google sign-in details</strong> (<code>openid</code>, <code>email</code>): used only to show which Google account is connected.</li>
         <li><strong>Google Search Console</strong> (<code>webmasters.readonly</code>): read-only. Lists properties and reads search performance reports.</li>
         <li><strong>Google Analytics 4</strong> (<code>analytics.readonly</code>): read-only. Lists properties and reads traffic and engagement reports.</li>
-        <li><strong>Google Ads</strong> (<code>adwords</code>): Google offers no read-only version of this permission, so it technically allows changes to ad accounts. ClarityIQ only runs reporting queries; it never creates, edits, pauses or deletes campaigns, budgets, ads or other account settings.</li>
+        <li><strong>Google Ads</strong> (<code>adwords</code>): Google offers no read-only version of this permission, so it technically allows changes to ad accounts. Clarity IQ only runs reporting queries; it never creates, edits, pauses or deletes campaigns, budgets, ads or other account settings.</li>
       </ul>
-      <p>ClarityIQ does not currently connect to Google Business Profile or request its permissions.</p>
+      <p>Clarity IQ does not currently connect to Google Business Profile or request its permissions.</p>
 
       <h2>AI features</h2>
       <p>
-        Some reports offer short plain-English summaries of Search Console findings. To create them, ClarityIQ sends
+        Some reports offer short plain-English summaries of Search Console findings. To create them, Clarity IQ sends
         aggregate figures already computed in the app (no personal information) to an AI model run through Lovable's AI
         service, which uses Google Gemini models. The summaries are shown to the signed-in user. Google user data is not
         used to train generalized AI or machine-learning models.
@@ -68,11 +68,11 @@ function PrivacyPage() {
 
       <h2>Google API Services User Data Policy and Limited Use</h2>
       <p>
-        ClarityIQ's use and transfer of information received from Google APIs to any other app will adhere to the{" "}
+        Clarity IQ's use and transfer of information received from Google APIs to any other app will adhere to the{" "}
         <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements. Specifically:
       </p>
       <ul>
-        <li>Google user data is used only to provide and improve ClarityIQ's user-facing reporting features described above.</li>
+        <li>Google user data is used only to provide and improve Clarity IQ's user-facing reporting features described above.</li>
         <li>We do not transfer Google user data to third parties except as necessary to provide these features (our hosting, database and AI providers), to comply with applicable law, or as part of a merger, acquisition or sale of assets with notice to users.</li>
         <li>We do not use Google user data for serving advertisements, including retargeting, personalized or interest-based advertising.</li>
         <li>We do not sell Google user data, and humans do not read it except with consent, for security purposes, to comply with law, or when aggregated and anonymized for internal operations.</li>
@@ -89,7 +89,7 @@ function PrivacyPage() {
 
       <h2>Sharing</h2>
       <p>
-        We share data only with service providers that host and operate ClarityIQ (cloud hosting, database and email
+        We share data only with service providers that host and operate Clarity IQ (cloud hosting, database and email
         delivery) and only to run the service. Data is visible only to authorized ONELIFE users according to their role.
       </p>
 

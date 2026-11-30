@@ -8,7 +8,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
       <article className="mx-auto max-w-3xl space-y-6 text-sm leading-relaxed text-muted-foreground [&_h2]:mt-8 [&_h2]:text-base [&_h2]:font-semibold [&_h2]:text-foreground [&_li]:ml-5 [&_li]:list-disc [&_a]:text-primary [&_a]:underline">
         <Link to="/auth" className="flex items-center gap-2 text-foreground no-underline">
           <Signal className="h-5 w-5 text-primary" />
-          <span className="font-semibold">ClarityIQ</span>
+          <span className="font-semibold">Clarity IQ</span>
         </Link>
         <header>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
