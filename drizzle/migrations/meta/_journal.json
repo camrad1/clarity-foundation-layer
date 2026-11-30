@@ -15,6 +15,13 @@
       "when": 1796067978260,
       "tag": "0001_restrict_data_source_types_read",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796068122133,
+      "tag": "0002_google_roll_forward_weekly_search_console",
+      "breakpoints": true
     }
   ]
 }
