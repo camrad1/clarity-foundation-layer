@@ -21,3 +21,8 @@
 
 ## OAuth branding verification
 - [x] Align public sign-in and legal branding, metadata, and direct homepage access; verify signed-out desktop/mobile views.
+
+## Public homepage and sign-in
+- [x] Make the platform presentation the public homepage; redirect the former About URL.
+- [x] Align sign-in design and public navigation; preserve session and email-link routing.
+- [x] Verify public desktop/mobile pages, recovery controls, and protected routing.

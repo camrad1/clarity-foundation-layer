@@ -1,4 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { DataNetwork } from "./data-network";
+import { useAuthEntryRouting } from "@/hooks/use-auth-entry-routing";
+import { Button } from "@/components/ui/button";
 import {
   ArrowRight, BarChart3, Brain, Building2, CircleDollarSign, Compass, LineChart, Megaphone,
   MessageSquareText, ShieldCheck, Signal, Sparkles, TrendingUp, Users, AlertTriangle, ListChecks,
@@ -48,31 +51,6 @@ function IllustrativeTag({ dark }: { dark?: boolean }) {
     <span className={`inline-flex rounded-md px-2 py-1 font-mono text-[10px] uppercase tracking-wider ${dark ? "bg-navy-foreground/10 text-navy-muted" : "bg-muted text-muted-foreground"}`}>
       Illustrative — hypothetical data
     </span>
-  );
-}
-
-function HeroVisual() {
-  const nodes: Array<[number, number]> = [[60, 70], [150, 40], [250, 90], [330, 50], [90, 170], [200, 160], [310, 190], [140, 250], [260, 260], [360, 130]];
-  const links: Array<[number, number]> = [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 2], [5, 6], [6, 9], [3, 9], [4, 7], [7, 8], [8, 6], [5, 8], [1, 5]];
-  return (
-    <svg viewBox="0 0 420 320" className="h-auto w-full" role="img" aria-label="Abstract network of connected data points rising into a growth trend">
-      <defs>
-        <linearGradient id="hero-line" x1="0" x2="1">
-          <stop offset="0" stopColor="var(--clarity-primary-mid)" />
-          <stop offset="1" stopColor="var(--clarity-signal)" />
-        </linearGradient>
-        <radialGradient id="hero-glow"><stop offset="0" stopColor="var(--clarity-signal)" stopOpacity="0.35" /><stop offset="1" stopColor="var(--clarity-signal)" stopOpacity="0" /></radialGradient>
-      </defs>
-      <circle cx="210" cy="160" r="150" fill="url(#hero-glow)" />
-      {links.map(([a, b], i) => (
-        <line key={i} x1={nodes[a]![0]} y1={nodes[a]![1]} x2={nodes[b]![0]} y2={nodes[b]![1]} stroke="var(--clarity-navy-muted)" strokeOpacity="0.35" strokeWidth="1" className={i % 3 === 0 ? "flow-dash" : ""} />
-      ))}
-      {nodes.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={i === 5 ? 7 : 4} fill={i === 5 ? "var(--clarity-signal)" : "var(--clarity-navy-foreground)"} fillOpacity={i === 5 ? 1 : 0.8} />
-      ))}
-      <polyline points="30,300 110,282 180,288 250,250 320,226 400,180" fill="none" stroke="url(#hero-line)" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="400" cy="180" r="5" fill="var(--clarity-signal)" />
-    </svg>
   );
 }
 
@@ -210,13 +188,14 @@ const CHAT = [
 
 function SignInButton({ dark }: { dark?: boolean }) {
   return (
-    <Link to="/auth" className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-colors ${dark ? "bg-navy-foreground text-navy hover:bg-navy-foreground/90" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>
+    <Button asChild className={`h-auto px-5 py-2.5 ${dark ? "bg-navy-foreground text-navy hover:bg-navy-foreground/90" : ""}`}><Link to="/auth">
       Sign in <ArrowRight className="h-4 w-4" />
-    </Link>
+    </Link></Button>
   );
 }
 
 export function AboutPage() {
+  useAuthEntryRouting();
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="absolute inset-x-0 top-0 z-10">
@@ -231,7 +210,7 @@ export function AboutPage() {
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden bg-navy-deep pt-28 pb-20 text-navy-foreground sm:pt-36 sm:pb-28">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,var(--clarity-primary-dark),transparent_60%)] opacity-70" />
+          <div className="pointer-events-none absolute inset-0 public-hero-wash opacity-70" />
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-[1.1fr_1fr]">
             <Reveal>
               <Eyebrow dark>Purpose-built for senior living</Eyebrow>
@@ -239,14 +218,14 @@ export function AboutPage() {
                 Connected data. Clearer insights. <span className="text-signal">Better decisions.</span>
               </h1>
               <p className="mt-6 max-w-xl text-lg text-navy-muted">
-                Clarity IQ brings marketing, sales, occupancy and business performance together into one intelligent platform designed specifically for senior living operators.
+                Clarity IQ is a centralized business intelligence and decision-making platform built specifically for senior living operators, connecting marketing, sales, occupancy, operations, and financial performance to drive better business outcomes.
               </p>
               <p className="mt-4 max-w-xl text-navy-muted">
-                By connecting fragmented data sources and transforming information into meaningful insights, Clarity IQ helps organizations better understand performance, identify opportunities and make more informed decisions.
+                Built on validated data today, with a long-term vision for predictive and AI-powered intelligence.
               </p>
               <div className="mt-8"><SignInButton dark /></div>
             </Reveal>
-            <Reveal delay={200}><HeroVisual /></Reveal>
+            <Reveal delay={200}><DataNetwork /></Reveal>
           </div>
         </section>
 
@@ -414,7 +393,7 @@ export function AboutPage() {
 
         {/* Closing */}
         <section className="relative overflow-hidden bg-navy py-20 text-center text-navy-foreground sm:py-28">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,var(--clarity-primary-dark),transparent_65%)]" />
+          <div className="pointer-events-none absolute inset-0 public-closing-wash" />
           <Reveal className="relative mx-auto max-w-3xl px-6">
             <h2 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Clarity creates confidence.</h2>
             <p className="mt-6 text-lg text-navy-muted">When information is connected, opportunities become clearer, challenges become easier to understand and decisions become more informed.</p>
@@ -426,8 +405,8 @@ export function AboutPage() {
 
       <footer className="bg-navy-deep text-navy-muted">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 text-navy-foreground"><Signal className="h-4 w-4 text-signal" /><span className="font-display font-semibold">Clarity IQ</span><span className="text-navy-muted">· ONELIFE Marketing Performance Hub</span></div>
-          <nav className="flex gap-5" aria-label="Footer">
+          <div className="flex flex-wrap items-center gap-2 text-navy-foreground"><Signal className="h-4 w-4 text-signal" /><span className="font-display font-semibold">Clarity IQ</span><span className="text-navy-muted">· ONELIFE Marketing Performance Hub</span></div>
+          <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer">
             <Link to="/auth" className="hover:text-navy-foreground">Sign in</Link>
             <Link to="/privacy" className="hover:text-navy-foreground">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-navy-foreground">Terms of Service</Link>

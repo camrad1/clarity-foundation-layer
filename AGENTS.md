@@ -9,7 +9,8 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Render the shared sign-in component on both `/` and `/auth` so public branding is accessible at the homepage without a signed-out redirect; preserve the component’s existing session and email-link handling.
+- Render the public platform presentation at `/`, sign-in at `/auth`, and permanently redirect `/about` home; share entry session/email-link routing so existing authenticated destinations and recovery links remain intact.
+- Reuse the data-network graphic and public theme tokens across homepage and sign-in to keep public branding cohesive without changing private dashboards.
 
 - Google OAuth reauthorization keeps status "connected" only when the connection was connected/authorized and already has a property/customer selected; scheduled syncs require status "connected" plus that config. Why: reauth must not silently stop nightly syncs, and disconnected records must never auto-sync.
 - Search Console backfill chunks are weekly, not monthly. Why: monthly query_page pulls exceed the server CPU limit.

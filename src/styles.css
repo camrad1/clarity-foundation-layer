@@ -101,6 +101,8 @@
   --clarity-navy-foreground: oklch(0.97 0.006 250);
   --clarity-navy-muted: oklch(0.72 0.03 250);
   --clarity-signal: oklch(0.78 0.11 205);
+  --gradient-public-hero: radial-gradient(ellipse at top right, var(--clarity-primary-dark), transparent 60%);
+  --gradient-public-closing: radial-gradient(ellipse at bottom, var(--clarity-primary-dark), transparent 65%);
 
   --background: oklch(0.985 0.002 250);
   --foreground: oklch(0.22 0.024 254);
@@ -304,3 +306,6 @@
   @media (prefers-reduced-motion: reduce) { animation: none; }
 }
 @keyframes flow-dash { to { stroke-dashoffset: -48; } }
+
+@utility public-hero-wash { background-image: var(--gradient-public-hero); }
+@utility public-closing-wash { background-image: var(--gradient-public-closing); }

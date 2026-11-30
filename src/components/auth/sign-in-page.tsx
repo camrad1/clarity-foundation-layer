@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Signal } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -7,49 +7,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { requestSignInLink } from "@/lib/auth/sign-in-link.functions";
+import { useAuthEntryRouting } from "@/hooks/use-auth-entry-routing";
+import { DataNetwork } from "@/components/about/data-network";
 
 export function AuthPage() {
   const navigate = useNavigate();
+  useAuthEntryRouting();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"signin" | "forgot" | "magic">("signin");
   const [sent, setSent] = useState<string | null>(null);
-
-  useEffect(() => {
-    // An invitation or recovery link that falls back to the site root must not
-    // be treated as a normal sign-in: hand it to the set-password pages with
-    // its link parameters intact.
-    if (typeof window !== "undefined") {
-      const hash = window.location.hash.replace(/^#/, "");
-      const params = new URLSearchParams(hash);
-      const type = params.get("type") ?? new URLSearchParams(window.location.search).get("type");
-      if (type === "invite" || type === "signup") {
-        window.location.replace(`/accept-invite${window.location.search}#${hash}`);
-        return;
-      }
-      if (type === "recovery") {
-        window.location.replace(`/reset-password${window.location.search}#${hash}`);
-        return;
-      }
-      if (type === "magiclink") {
-        window.location.replace(`/auth/callback${window.location.search}#${hash}`);
-        return;
-      }
-      try {
-        if (sessionStorage.getItem("clarity:no-access")) {
-          sessionStorage.removeItem("clarity:no-access");
-          toast.error("Your account doesn't have active access to ClarityIQ. Contact your administrator.");
-          return;
-        }
-      } catch {
-        /* ignore */
-      }
-    }
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/overview" });
-    });
-  }, [navigate]);
 
   async function sendLink(e: React.FormEvent) {
     e.preventDefault();
@@ -89,39 +57,30 @@ export function AuthPage() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="hidden flex-col justify-between border-r border-border bg-sidebar p-12 lg:flex">
-        <div className="flex items-center gap-2">
-          <div className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Signal className="size-4" />
-          </div>
-          <span className="font-display text-sm font-semibold leading-tight">Clarity IQ</span>
-        </div>
-        <div className="max-w-md space-y-4">
-          <h2 className="font-display text-3xl leading-tight font-semibold">
-            Performance intelligence for senior living operators.
+    <div className="grid min-h-svh bg-surface text-surface-foreground lg:grid-cols-2">
+      <aside className="public-hero-wash relative hidden overflow-hidden bg-navy-deep p-12 text-navy-foreground lg:flex lg:flex-col lg:justify-between xl:p-16">
+        <Link to="/" aria-label="Clarity IQ home" className="relative flex w-fit items-center gap-3">
+          <Signal className="size-6 text-signal" />
+          <span className="font-display text-xl font-semibold">Clarity IQ</span>
+        </Link>
+        <div className="relative my-12 w-full max-w-lg">
+          <h2 className="font-display text-4xl font-semibold leading-tight xl:text-5xl tracking-normal">
+            Connected data.<br />Clearer insights.<br /><span className="text-signal">Better decisions.</span>
           </h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Marketing, CRM, sales and occupancy data brought together into one governed,
-            auditable view — from visibility all the way through to occupancy.
-          </p>
+          <p className="mt-6 text-lg text-navy-muted">The intelligence layer built for senior living.</p>
+          <div className="mt-8 max-w-sm opacity-70"><DataNetwork /></div>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Every metric is calculated deterministically from source data.
-        </p>
-      </div>
+        <p className="relative text-sm text-navy-muted">Clarity creates confidence.</p>
+      </aside>
 
-      <div className="flex items-center justify-center p-6">
-        <div className="w-full max-w-sm space-y-6">
-          <div className="space-y-1.5">
-            <h1 className="font-display text-3xl font-semibold">Clarity IQ</h1>
-            <p className="text-sm font-medium text-muted-foreground">ONELIFE Marketing Performance Hub</p>
-            <p className="text-sm text-muted-foreground">Use your work email to continue.</p>
-          </div>
-
-          <div className="space-y-2 text-sm leading-relaxed text-muted-foreground">
-            <p>Clarity IQ is a private business intelligence and marketing performance platform designed to centralize marketing, sales, CRM and occupancy data.</p>
-            <p>The platform connects to Google Analytics, Google Search Console and Google Ads to provide authorized users with centralized performance reporting and insights.</p>
+      <main className="flex flex-col items-center justify-center px-6 py-10 sm:px-10">
+        <Link to="/" aria-label="Clarity IQ home" className="mb-10 flex items-center gap-2 font-display text-lg font-semibold lg:hidden">
+          <Signal className="size-6 text-brand" />Clarity IQ
+        </Link>
+        <div className="w-full max-w-sm space-y-7">
+          <div className="space-y-2">
+            <h1 className="font-display text-3xl font-semibold tracking-normal">Welcome back.</h1>
+            <p className="text-sm text-muted-foreground">Sign in to your Clarity IQ workspace.</p>
           </div>
 
           {mode !== "signin" ? (
@@ -148,16 +107,17 @@ export function AuthPage() {
                   </Button>
                 </form>
               )}
-              <button
+              <Button
                 type="button"
-                className="text-sm font-medium text-primary underline"
+                variant="link"
+                className="h-auto p-0"
                 onClick={() => {
                   setMode("signin");
                   setSent(null);
                 }}
               >
                 Back to sign in
-              </button>
+              </Button>
             </div>
           ) : (
             <>
@@ -175,13 +135,14 @@ export function AuthPage() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Password</Label>
-                <button
+                <Button
                   type="button"
-                  className="text-xs font-medium text-primary hover:underline"
+                  variant="link"
+                  className="h-auto p-0 text-xs"
                   onClick={() => setMode("forgot")}
                 >
                   Forgot password?
-                </button>
+                </Button>
               </div>
               <Input
                 id="password"
@@ -205,18 +166,16 @@ export function AuthPage() {
             </>
           )}
 
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-center text-sm text-muted-foreground break-words">
             Need access? Contact cam@onelifeseniorliving.com.
           </p>
-          <p className="text-center text-xs text-muted-foreground">
-            <Link to="/about" className="hover:text-foreground hover:underline">Discover Clarity IQ</Link>
-            {" · "}
+          <nav aria-label="Public pages" className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+            <Link to="/" className="hover:text-foreground hover:underline">Home</Link>
             <Link to="/privacy" className="hover:text-foreground hover:underline">Privacy Policy</Link>
-            {" · "}
             <Link to="/terms" className="hover:text-foreground hover:underline">Terms of Service</Link>
-          </p>
+          </nav>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
