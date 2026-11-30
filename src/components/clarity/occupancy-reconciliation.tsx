@@ -15,9 +15,16 @@ export function OccupancyReconciliationPanel() {
   const ctx = useWhContext();
   const occ = useCurrentOccupancy(ctx.organizationId, ctx.communityIds);
   const rows = occ.data?.communities ?? [];
-  const flagged = rows.filter((r) => r.unit_count_discrepancy || r.census_units === 0);
+  const hasWarnings = (r: CommunityOccupancy) => Object.values(r.data_quality ?? {}).some((n) => n > 0);
+  const flagged = rows.filter((r) => r.unit_count_discrepancy || r.census_units === 0 || hasWarnings(r));
 
   if (!ctx.connection) return null;
+  if (occ.isError) return (
+    <section role="alert" className="space-y-2 text-warning">
+      <h2 className="text-sm font-semibold">Occupancy unavailable — source data needs review</h2>
+      <p className="text-xs">{occ.error instanceof Error ? occ.error.message : "The current occupancy calculation could not be verified."}</p>
+    </section>
+  );
 
   return (
     <section className="space-y-3">
@@ -43,6 +50,7 @@ export function OccupancyReconciliationPanel() {
         }
         columns={[
           { key: "name", header: "Community", render: (r: CommunityOccupancy) => r.name },
+          { key: "residents", header: "Resident census (source)", align: "right", render: (r: CommunityOccupancy) => r.resident_census ?? "—" },
           {
             key: "cfg",
             header: "Configured",
@@ -107,6 +115,10 @@ export function OccupancyReconciliationPanel() {
               r.census_units === 0 ? (
                 <span className="inline-flex items-center gap-1 text-xs text-warning">
                   <AlertTriangle className="size-3.5" /> No unit records — occupancy withheld
+                </span>
+              ) : hasWarnings(r) ? (
+                <span className="inline-flex items-center gap-1 text-xs text-warning">
+                  <AlertTriangle className="size-3.5" /> Source data needs review
                 </span>
               ) : r.unit_count_discrepancy ? (
                 <span className="inline-flex items-center gap-1 text-xs text-warning">

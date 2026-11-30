@@ -62,10 +62,10 @@ export function useCommunityTrendSeries(
   grain: TrendGrain,
 ) {
   return useQuery({
-    queryKey: ["community_trend_series", organizationId, start, end, grain],
+    queryKey: ["community_trend_series_v3", organizationId, start, end, grain],
     enabled: !!organizationId,
     queryFn: async (): Promise<CommunityTrendRow[]> => {
-      const { data, error } = await (supabase as any).rpc("community_trend_series", {
+      const { data, error } = await (supabase as any).rpc("community_trend_series_v3", {
         _org_id: organizationId,
         _start: start,
         _end: end,

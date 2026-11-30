@@ -65,6 +65,10 @@ export type FlashBudgetValue = { units: number | null; pct: number | null; commu
 
 export type FlashOccupancy = {
   asOf: string;
+  metricVersion?: string;
+  metricVersions?: string[];
+  residentCensus?: number | null;
+  residentContracts?: number;
   /**
    * `current` = live WelcomeHome contract/unit state as of today.
    * `snapshot` = the immutable daily snapshot taken at that historical date.

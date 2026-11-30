@@ -324,11 +324,14 @@ export type Database = {
         Row: {
           care_type_label: string
           census_units: number
+          census_units_v3: number | null
           community_id: string
           created_at: string
           id: string
+          metric_version: string | null
           occupancy_pct: number | null
           occupied_units: number
+          occupied_units_v3: number | null
           organization_id: string
           snapshot_date: string
           snapshot_id: string
@@ -336,11 +339,14 @@ export type Database = {
         Insert: {
           care_type_label: string
           census_units?: number
+          census_units_v3?: number | null
           community_id: string
           created_at?: string
           id?: string
+          metric_version?: string | null
           occupancy_pct?: number | null
           occupied_units?: number
+          occupied_units_v3?: number | null
           organization_id: string
           snapshot_date: string
           snapshot_id: string
@@ -348,11 +354,14 @@ export type Database = {
         Update: {
           care_type_label?: string
           census_units?: number
+          census_units_v3?: number | null
           community_id?: string
           created_at?: string
           id?: string
+          metric_version?: string | null
           occupancy_pct?: number | null
           occupied_units?: number
+          occupied_units_v3?: number | null
           organization_id?: string
           snapshot_date?: string
           snapshot_id?: string
@@ -388,8 +397,10 @@ export type Database = {
           canonical_for_trend: boolean
           capacity_basis: string | null
           census_capacity: number | null
+          census_capacity_v3: number | null
           census_rooms: number | null
           census_units: number | null
+          census_units_v3: number | null
           community_id: string
           configured_operational_units: number | null
           created_at: string
@@ -402,12 +413,16 @@ export type Database = {
           metric_version: string
           noncanonical_reason: string | null
           notice_count: number | null
+          notice_count_v3: number | null
           occupancy_pct: number | null
           occupancy_variance_pct: number | null
           occupancy_variance_units: number | null
+          occupancy_variance_units_v3: number | null
           occupied_capacity: number | null
+          occupied_capacity_v3: number | null
           occupied_rooms: number | null
           occupied_units: number | null
+          occupied_units_v3: number | null
           off_census_units: number | null
           open_pipeline: number | null
           organization_id: string
@@ -415,6 +430,7 @@ export type Database = {
           pending_move_outs: number | null
           pseudo_units: number | null
           reserved_count: number | null
+          reserved_count_v3: number | null
           residents_count: number | null
           snapshot_at: string
           snapshot_date: string
@@ -425,6 +441,7 @@ export type Database = {
           sync_run_id: string | null
           total_unit_records: number | null
           vacant_units: number | null
+          vacant_units_v3: number | null
         }
         Insert: {
           budget_pct?: number | null
@@ -432,8 +449,10 @@ export type Database = {
           canonical_for_trend?: boolean
           capacity_basis?: string | null
           census_capacity?: number | null
+          census_capacity_v3?: number | null
           census_rooms?: number | null
           census_units?: number | null
+          census_units_v3?: number | null
           community_id: string
           configured_operational_units?: number | null
           created_at?: string
@@ -446,12 +465,16 @@ export type Database = {
           metric_version?: string
           noncanonical_reason?: string | null
           notice_count?: number | null
+          notice_count_v3?: number | null
           occupancy_pct?: number | null
           occupancy_variance_pct?: number | null
           occupancy_variance_units?: number | null
+          occupancy_variance_units_v3?: number | null
           occupied_capacity?: number | null
+          occupied_capacity_v3?: number | null
           occupied_rooms?: number | null
           occupied_units?: number | null
+          occupied_units_v3?: number | null
           off_census_units?: number | null
           open_pipeline?: number | null
           organization_id: string
@@ -459,6 +482,7 @@ export type Database = {
           pending_move_outs?: number | null
           pseudo_units?: number | null
           reserved_count?: number | null
+          reserved_count_v3?: number | null
           residents_count?: number | null
           snapshot_at?: string
           snapshot_date: string
@@ -469,6 +493,7 @@ export type Database = {
           sync_run_id?: string | null
           total_unit_records?: number | null
           vacant_units?: number | null
+          vacant_units_v3?: number | null
         }
         Update: {
           budget_pct?: number | null
@@ -476,8 +501,10 @@ export type Database = {
           canonical_for_trend?: boolean
           capacity_basis?: string | null
           census_capacity?: number | null
+          census_capacity_v3?: number | null
           census_rooms?: number | null
           census_units?: number | null
+          census_units_v3?: number | null
           community_id?: string
           configured_operational_units?: number | null
           created_at?: string
@@ -490,12 +517,16 @@ export type Database = {
           metric_version?: string
           noncanonical_reason?: string | null
           notice_count?: number | null
+          notice_count_v3?: number | null
           occupancy_pct?: number | null
           occupancy_variance_pct?: number | null
           occupancy_variance_units?: number | null
+          occupancy_variance_units_v3?: number | null
           occupied_capacity?: number | null
+          occupied_capacity_v3?: number | null
           occupied_rooms?: number | null
           occupied_units?: number | null
+          occupied_units_v3?: number | null
           off_census_units?: number | null
           open_pipeline?: number | null
           organization_id?: string
@@ -503,6 +534,7 @@ export type Database = {
           pending_move_outs?: number | null
           pseudo_units?: number | null
           reserved_count?: number | null
+          reserved_count_v3?: number | null
           residents_count?: number | null
           snapshot_at?: string
           snapshot_date?: string
@@ -513,6 +545,7 @@ export type Database = {
           sync_run_id?: string | null
           total_unit_records?: number | null
           vacant_units?: number | null
+          vacant_units_v3?: number | null
         }
         Relationships: [
           {
@@ -5793,6 +5826,34 @@ export type Database = {
           tours: number
         }[]
       }
+      community_trend_series_v3: {
+        Args: {
+          _community_ids?: string[]
+          _end: string
+          _grain?: string
+          _org_id: string
+          _start: string
+        }
+        Returns: {
+          bucket: string
+          census_units: number
+          community_id: string
+          community_name: string
+          deposits: number
+          engaged_sessions: number
+          further_leads: number
+          inquiries: number
+          move_ins: number
+          move_outs: number
+          net_move_ins: number
+          occupancy_pct: number
+          occupancy_source: string
+          occupied_units: number
+          re_tours: number
+          sessions: number
+          tours: number
+        }[]
+      }
       ct_bucket: { Args: { _d: string; _grain: string }; Returns: string }
       flash_budget_units: {
         Args: { _as_of: string; _org_id: string; _scope: string[] }
@@ -6363,6 +6424,33 @@ export type Database = {
           total_unit_records: number
         }[]
       }
+      wh_community_capacity_v3: {
+        Args: { _org_id: string; _scope: string[] }
+        Returns: {
+          canonical_census: number
+          canonical_occupied: number
+          capacity_basis: string
+          census_capacity: number
+          census_rooms: number
+          community_id: string
+          configured_capacity: number
+          data_quality: Json
+          excluded_units: number
+          inactive_units: number
+          name: string
+          notice_capacity: number
+          notice_rooms: number
+          occupied_capacity: number
+          occupied_rooms: number
+          off_census_units: number
+          pseudo_units: number
+          reserved_capacity: number
+          reserved_rooms: number
+          resident_census: number
+          resident_contracts: number
+          total_unit_records: number
+        }[]
+      }
       wh_conversion_rates: {
         Args: {
           _community_ids?: string[]
@@ -6695,6 +6783,26 @@ export type Database = {
           vacant: number
         }[]
       }
+      wh_occupancy_history_daily_v3: {
+        Args: {
+          _end: string
+          _org_id: string
+          _scope: string[]
+          _start: string
+        }
+        Returns: {
+          beginning_occupied: number
+          budget: number
+          census: number
+          community_id: string
+          d: string
+          notice: number
+          occupied: number
+          reserved: number
+          src: string
+          vacant: number
+        }[]
+      }
       wh_occupancy_monthly_history: {
         Args: {
           _community_ids?: string[]
@@ -6722,7 +6830,60 @@ export type Database = {
           snapshot_communities: number
         }[]
       }
+      wh_occupancy_monthly_history_v3: {
+        Args: {
+          _community_ids?: string[]
+          _end: string
+          _org_id: string
+          _start: string
+        }
+        Returns: {
+          backfill_communities: number
+          beginning_census: number
+          beginning_occupied: number
+          beginning_pct: number
+          budget_pct: number
+          communities_in_scope: number
+          communities_with_history: number
+          ending_census: number
+          ending_occupied: number
+          ending_pct: number
+          month: string
+          move_ins: number
+          move_outs: number
+          net_move_ins: number
+          period_end: string
+          period_start: string
+          snapshot_communities: number
+        }[]
+      }
       wh_occupancy_trend: {
+        Args: {
+          _community_ids?: string[]
+          _end?: string
+          _grain?: string
+          _org_id: string
+          _start?: string
+        }
+        Returns: {
+          backfill_communities: number
+          beginning_occupied: number
+          budget_pct: number
+          budget_units: number
+          census_units: number
+          communities: number
+          notice_count: number
+          occupancy_pct: number
+          occupied_units: number
+          period_start: string
+          reserved_count: number
+          snapshot_communities: number
+          snapshot_date: string
+          vacant_units: number
+          variance_units: number
+        }[]
+      }
+      wh_occupancy_trend_v3: {
         Args: {
           _community_ids?: string[]
           _end?: string
@@ -6922,6 +7083,25 @@ export type Database = {
           points: number
           reserved_capacity: number
           reserved_room: number
+          source_id: string
+        }[]
+      }
+      wh_unit_census_rows_v3: {
+        Args: { _org_id: string; _scope: string[] }
+        Returns: {
+          care_type: string
+          community_id: string
+          data_quality: Json
+          exclusion_reason: string
+          notice_capacity: number
+          notice_room: number
+          occupied_capacity: number
+          occupied_room: number
+          points: number
+          reserved_capacity: number
+          reserved_room: number
+          resident_census: number
+          resident_contracts: number
           source_id: string
         }[]
       }

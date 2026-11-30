@@ -12,13 +12,13 @@ import { useFlashBudgets, type FlashBudgetRow } from "@/lib/flash/queries";
  * Definition (derived from real WelcomeHome evidence, no community overrides):
  *   denominator = Unit records minus deterministic exclusions
  *                 (off-census, inactive/discarded, configured pseudo-units)
- *   numerator   = census-eligible units whose housing contract state is
- *                 `current` or `notice` (contract financial status), counted
- *                 once per unit — NOT per resident and NOT from move-in event
- *                 flags, which also count canceled contracts.
+ *   numerator = SUM(contract occupancy_point_factor × floor_plan_occupancy_points)
+ *               for census-eligible financial current/notice contracts.
+ *   Resident census and physical-room counts are separate measures; preserve
+ *   zero/fractional source factors, exclusions and financial hotel boundaries.
  *
  * This is current state only. Historical as-of-date occupancy needs the nightly
- * snapshot system, which is deliberately not built yet.
+ * snapshot system; v3 numeric readers preserve legacy records unchanged.
  */
 export type CapacityBasis = "rooms" | "occupancy_points" | "configured_capacity";
 
@@ -45,6 +45,9 @@ export type CommunityOccupancy = {
   configured_capacity: number | null;
   occupied_rooms: number;
   occupied_capacity: number;
+  resident_census?: number | null;
+  resident_contracts?: number;
+  data_quality?: Record<string, number>;
   /** Canonical denominator selected by the community's capacity basis. */
   census_units: number;
   /** Canonical numerator selected by the community's capacity basis. */
@@ -61,6 +64,7 @@ export type CommunityOccupancy = {
 export type CurrentOccupancy = {
   asOf: string;
   basis: string;
+  metricVersion?: string;
   communities: CommunityOccupancy[];
   totals: {
     totalUnitRecords: number;
@@ -72,6 +76,8 @@ export type CurrentOccupancy = {
     censusCapacity: number;
     occupiedRooms: number;
     occupiedCapacity: number;
+    residentCensus?: number | null;
+    residentContracts?: number;
     censusUnits: number;
     occupiedUnits: number;
     vacantUnits: number;

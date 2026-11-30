@@ -40,10 +40,10 @@ export function useOccupancyTrend(
   grain: "daily" | "weekly" | "monthly" = "daily",
 ) {
   return useQuery({
-    queryKey: ["wh_occupancy_trend", organizationId, communityIds.join(","), start, end, grain],
+    queryKey: ["wh_occupancy_trend_v3", organizationId, communityIds.join(","), start, end, grain],
     enabled: !!organizationId,
     queryFn: async (): Promise<OccupancyTrendPoint[]> => {
-      const { data, error } = await db.rpc("wh_occupancy_trend", {
+      const { data, error } = await db.rpc("wh_occupancy_trend_v3", {
         _org_id: organizationId,
         _community_ids: communityIds.length ? communityIds : null,
         _start: start,

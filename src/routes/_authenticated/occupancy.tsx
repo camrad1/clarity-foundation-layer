@@ -420,7 +420,7 @@ function OccupancyHistory({
       ) : points.length === 0 ? (
         <EmptyState
           title="No occupancy history for this period"
-          description="Historical occupancy comes from immutable nightly snapshots or the official imported daily history. Gaps are never interpolated or reconstructed from today's data."
+          description="Historical occupancy comes from immutable nightly snapshots or the official imported daily history. Gaps are never interpolated or reconstructed from today's data. Snapshots from Dec 1, 2026 use the weighted method (metric version 3.0); earlier points use the previous contract-count method, so a step at that boundary is a methodology change, not resident movement."
         />
       ) : (
         <ChartCard

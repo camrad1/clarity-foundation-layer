@@ -51,10 +51,10 @@ export function useOccupancyHistory(
   end: string,
 ) {
   return useQuery({
-    queryKey: ["wh_occupancy_monthly_history", organizationId, communityIds.join(","), start, end],
+    queryKey: ["wh_occupancy_monthly_history_v3", organizationId, communityIds.join(","), start, end],
     enabled: !!organizationId,
     queryFn: async (): Promise<OccupancyHistoryRow[]> => {
-      const { data, error } = await db.rpc("wh_occupancy_monthly_history", {
+      const { data, error } = await db.rpc("wh_occupancy_monthly_history_v3", {
         _org_id: organizationId,
         _start: start,
         _end: end,

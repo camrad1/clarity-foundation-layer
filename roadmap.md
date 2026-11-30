@@ -38,3 +38,7 @@
 - [x] Inspect daily-update priority and document current monitoring limitations.
 - [ ] Confirm published bounded Search Console catch-up and complete recovery (blocked by publication and 85 pending batches).
 - [ ] After recovery, validate all grains, duplicates, scheduled refresh, connection/Data Health displays, portfolio/community reports and preserved mappings; deliver final health report.
+
+- [x] Weighted occupancy v3 activated in the database and preview (Nov 30).
+- [ ] Publish frontend before ~07:00 UTC Dec 1 (Cam).
+- [ ] Verify first natural v3.0 snapshot on Dec 1; restricted-community user check; exports.

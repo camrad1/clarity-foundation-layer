@@ -137,3 +137,11 @@ References: [WelcomeHome Occupancy Report](https://welcomehomesoftware.zendesk.c
 3. A source data-quality problem (missing/invalid factor or points) now produces an error instead of a number on current-occupancy screens. This is intended, but would be visible in production.
 
 Remaining reconciliation items: Belmare, Sonnet Hill and The Woodlake each include one financial-notice contract (physically moved out) the Board omits; kept by design.
+
+## Activation (Nov 30, 2026 ~23:10 UTC)
+
+- Database change applied as migration 0003 (byte-identical to the tested candidate) plus 0004 (55s time allowance on Flash Report and current occupancy; Flash took ~14s and timed out at the default 8s). Rollback: `rollback.sql`, then `ALTER FUNCTION ... RESET statement_timeout` for the two functions, and restore the frontend files.
+- Frontend patch applied (v3 history readers, occupancy metadata, Data Health warnings) plus methodology-transition notes on Flash and Occupancy Intelligence. **Must be published before ~07:00 UTC Dec 1.**
+- Live signed-in check: version 3.0; portfolio 894 / 1,014 = 88.17%; all 12 communities and care-type totals match the staged table; residents 911; no data-quality warnings. Overview, Flash, Occupancy, Sales, Community Trends, Data Health load without errors in preview. Nov sales metrics: 348 inquiries, 138 tours, 27 deposits, 46 move-ins, 36 move-outs.
+- History readers still show legacy v2 values for Nov 30 and earlier (e.g. 928 on Nov 30), by design.
+- Pending: first v3 snapshot (Dec 1), restricted-community role check, exports, GSC recovery check.

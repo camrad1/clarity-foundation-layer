@@ -438,7 +438,9 @@ function FlashReportPage() {
         <p className="pt-2 text-[11px] text-muted-foreground">
           Completed weeks show occupancy from that week's immutable daily snapshot; the in-progress week shows
           current state. Dates before nightly snapshots began are shown as “—” and are never filled with
-          current-state data.
+          current-state data. Occupancy changed to the weighted method (metric version 3.0) on Nov 30, 2026 (snapshots from Dec 1):
+          earlier weeks use the previous contract-count method, so a change at that boundary is a methodology
+          change, not resident movement.
         </p>
       </Section>
 
