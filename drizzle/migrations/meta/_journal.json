@@ -8,6 +8,13 @@
       "when": 1796066570652,
       "tag": "0000_tighten_community_scope_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796067978260,
+      "tag": "0001_restrict_data_source_types_read",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "data source types readable by authenticated" ON public.data_source_types;
+CREATE POLICY "data source types readable by active users" ON public.data_source_types FOR SELECT TO authenticated USING (public.is_user_active(auth.uid()));
