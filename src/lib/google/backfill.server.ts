@@ -144,11 +144,14 @@ export async function runSearchConsoleBackfillSlice(
   processed: Array<{ grain: string; period: string; rows: number; pages: number; truncated: boolean; error?: string }>;
   remaining: number;
 }> {
-  const deadline = Date.now() + (args.budgetMs ?? 40_000);
+  const deadline = Date.now() + Math.min(args.budgetMs ?? 20_000, 20_000);
   const processed: any[] = [];
 
+  // Search Console query/page weeks are large: parsing and upserting more than
+  // two per request exceeds the server CPU limit and kills the run before any
+  // chunk is marked complete, so the queue would never advance.
   for (;;) {
-    if (Date.now() > deadline) break;
+    if (Date.now() > deadline || processed.length >= 2) break;
     const { data: pending } = await admin
       .from("google_backfill_chunks")
       .select("*")

@@ -13,3 +13,4 @@
 
 - Google OAuth reauthorization keeps status "connected" only when the connection was connected/authorized and already has a property/customer selected; scheduled syncs require status "connected" plus that config. Why: reauth must not silently stop nightly syncs, and disconnected records must never auto-sync.
 - Search Console backfill chunks are weekly, not monthly. Why: monthly query_page pulls exceed the server CPU limit.
+- Search Console backfill slices process at most 2 chunks per request (20s budget). Why: larger slices hit the server CPU limit and die before marking any chunk complete.
