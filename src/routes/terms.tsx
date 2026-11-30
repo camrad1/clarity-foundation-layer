@@ -46,7 +46,9 @@ function TermsPage() {
       <p>
         Authorized administrators may connect Google Search Console, Google Analytics 4, Google Ads and other business
         systems. ClarityIQ accesses these services read-only for reporting. Use of Google data is governed by our{" "}
-        <a href="/privacy">Privacy Policy</a>, including its Google API Limited Use disclosures, and by Google's own terms.
+        <a href="/privacy">Privacy Policy</a>, including its Google API Limited Use disclosures, and by Google's own terms. Some reports include AI-written summaries of
+        figures already in the app; treat them as aids, not as official figures. You can ask for your account or Google data to
+        be deleted using the contact below.
       </p>
 
       <h2>Data and availability</h2>
