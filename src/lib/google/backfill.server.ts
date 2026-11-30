@@ -12,6 +12,12 @@
  */
 
 import { fetchSearchAnalytics, toScFact, type ScGrain } from "./sync.server";
+import {
+  GSC_GRAIN_CLASS,
+  GSC_SLICE_BUDGET_MS,
+  nextChunkDecision,
+  type GscStopReason,
+} from "./gsc-slice-policy";
 
 export const BACKFILL_GRAINS: ScGrain[] = [
   "date",
@@ -94,16 +100,18 @@ export async function planSearchConsoleBackfill(
   return { earliest, latest, months: months.length, chunksCreated: rows.length };
 }
 
-async function writeChunk(
+async function writeRange(
   admin: any,
   chunk: any,
   accessToken: string,
+  startDate: string,
+  endDate: string,
 ): Promise<{ rows: number; pages: number; truncated: boolean }> {
   const res = await fetchSearchAnalytics({
     accessToken,
     property: chunk.property_id,
-    startDate: chunk.period_start,
-    endDate: chunk.period_end,
+    startDate,
+    endDate,
     grain: chunk.grain as ScGrain,
     maxRows: 400000,
   });
@@ -133,25 +141,56 @@ async function writeChunk(
 }
 
 /**
- * Processes pending chunks inside a time budget. Safe to call repeatedly: a
- * chunk is only marked complete after its pagination finished and its rows were
- * upserted.
+ * Writes one weekly chunk. Heavy grains (query, query_page) are fetched and
+ * upserted one day at a time inside the same chunk, so memory and CPU stay
+ * bounded; rows are keyed by date, so the stored result is identical and the
+ * chunk is still marked complete only after every day succeeded.
+ */
+async function writeChunk(
+  admin: any,
+  chunk: any,
+  accessToken: string,
+): Promise<{ rows: number; pages: number; truncated: boolean }> {
+  if (GSC_GRAIN_CLASS[chunk.grain] !== "heavy") {
+    return writeRange(admin, chunk, accessToken, chunk.period_start, chunk.period_end);
+  }
+  const total = { rows: 0, pages: 0, truncated: false };
+  const cur = new Date(`${chunk.period_start}T00:00:00Z`);
+  const last = new Date(`${chunk.period_end}T00:00:00Z`);
+  while (cur <= last) {
+    const day = iso(cur);
+    const r = await writeRange(admin, chunk, accessToken, day, day);
+    total.rows += r.rows;
+    total.pages += r.pages;
+    total.truncated = total.truncated || r.truncated;
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+  return total;
+}
+
+/**
+ * Processes pending chunks with adaptive, grain-aware time budgeting (see
+ * gsc-slice-policy.ts). Safe to call repeatedly: each chunk is claimed
+ * atomically, its rows are idempotently upserted, and it is marked complete
+ * immediately, so a later timeout never loses earlier chunks. Interrupted
+ * chunks are returned to pending by the stalled-chunk recovery job.
  */
 export async function runSearchConsoleBackfillSlice(
   admin: any,
   args: { organizationId: string; propertyId: string; accessToken: string; budgetMs?: number },
 ): Promise<{
-  processed: Array<{ grain: string; period: string; rows: number; pages: number; truncated: boolean; error?: string }>;
+  processed: Array<{ grain: string; period: string; rows: number; pages: number; truncated: boolean; durationMs: number; error?: string }>;
   remaining: number;
+  stopReason: GscStopReason;
+  durationMs: number;
 }> {
-  const deadline = Date.now() + Math.min(args.budgetMs ?? 20_000, 20_000);
+  const startedAt = Date.now();
+  const deadline = startedAt + Math.min(args.budgetMs ?? GSC_SLICE_BUDGET_MS, GSC_SLICE_BUDGET_MS);
   const processed: any[] = [];
+  let heavyProcessed = 0;
+  let stopReason: GscStopReason = "backlog_empty";
 
-  // Search Console query/page weeks are large: parsing and upserting more than
-  // two per request exceeds the server CPU limit and kills the run before any
-  // chunk is marked complete, so the queue would never advance.
   for (;;) {
-    if (Date.now() > deadline || processed.length >= 2) break;
     const { data: pending } = await admin
       .from("google_backfill_chunks")
       .select("*")
@@ -164,13 +203,34 @@ export async function runSearchConsoleBackfillSlice(
       .limit(1);
 
     const chunk = (pending ?? [])[0];
-    if (!chunk) break;
+    if (!chunk) {
+      stopReason = "backlog_empty";
+      break;
+    }
 
-    await admin
+    const decision = nextChunkDecision({
+      grain: chunk.grain,
+      remainingMs: deadline - Date.now(),
+      processedCount: processed.length,
+      heavyProcessed,
+    });
+    if (!decision.start) {
+      stopReason = decision.reason;
+      break;
+    }
+
+    // Atomic claim: only succeeds if no overlapping run took this chunk first.
+    const { data: claimed } = await admin
       .from("google_backfill_chunks")
       .update({ status: "running", attempts: (chunk.attempts ?? 0) + 1, started_at: new Date().toISOString() })
-      .eq("id", chunk.id);
+      .eq("id", chunk.id)
+      .eq("status", chunk.status)
+      .eq("attempts", chunk.attempts ?? 0)
+      .select("id");
+    if (!claimed || claimed.length === 0) continue;
 
+    if (GSC_GRAIN_CLASS[chunk.grain] !== "light" && GSC_GRAIN_CLASS[chunk.grain] !== "medium") heavyProcessed += 1;
+    const chunkStart = Date.now();
     try {
       const result = await writeChunk(admin, chunk, args.accessToken);
       await admin
@@ -184,14 +244,24 @@ export async function runSearchConsoleBackfillSlice(
           finished_at: new Date().toISOString(),
         })
         .eq("id", chunk.id);
-      processed.push({ grain: chunk.grain, period: chunk.period_start, ...result });
+      processed.push({ grain: chunk.grain, period: chunk.period_start, ...result, durationMs: Date.now() - chunkStart });
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
+      if (message.includes("[429]")) {
+        // Google load quota: give the chunk back untouched and stop this run.
+        await admin
+          .from("google_backfill_chunks")
+          .update({ status: chunk.status, attempts: chunk.attempts ?? 0, last_error: message.slice(0, 1000) })
+          .eq("id", chunk.id);
+        processed.push({ grain: chunk.grain, period: chunk.period_start, rows: 0, pages: 0, truncated: false, durationMs: Date.now() - chunkStart, error: message.slice(0, 300) });
+        stopReason = "google_quota_backoff";
+        break;
+      }
       await admin
         .from("google_backfill_chunks")
         .update({ status: "failed", last_error: message.slice(0, 1000), finished_at: new Date().toISOString() })
         .eq("id", chunk.id);
-      processed.push({ grain: chunk.grain, period: chunk.period_start, rows: 0, pages: 0, truncated: false, error: message.slice(0, 300) });
+      processed.push({ grain: chunk.grain, period: chunk.period_start, rows: 0, pages: 0, truncated: false, durationMs: Date.now() - chunkStart, error: message.slice(0, 300) });
     }
   }
 
@@ -200,9 +270,22 @@ export async function runSearchConsoleBackfillSlice(
     .select("id", { count: "exact", head: true })
     .eq("organization_id", args.organizationId)
     .eq("property_id", args.propertyId)
+    .eq("service", "search_console")
     .in("status", ["pending", "failed", "running"]);
 
-  return { processed, remaining: count ?? 0 };
+  const durationMs = Date.now() - startedAt;
+  console.log(
+    JSON.stringify({
+      event: "gsc_backfill_slice",
+      stopReason,
+      durationMs,
+      chunks: processed.length,
+      rows: processed.reduce((s, p) => s + (p.rows ?? 0), 0),
+      remaining: count ?? 0,
+      perChunk: processed.map((p) => ({ grain: p.grain, period: p.period, rows: p.rows, ms: p.durationMs, error: p.error })),
+    }),
+  );
+  return { processed, remaining: count ?? 0, stopReason, durationMs };
 }
 
 // ------------------------------------------------------------
