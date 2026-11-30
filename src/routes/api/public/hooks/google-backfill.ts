@@ -146,12 +146,27 @@ export const Route = createFileRoute("/api/public/hooks/google-backfill")({
                 .map((p) => p?.error)
                 .filter((m): m is string => Boolean(m));
 
+              // Latest stored data date comes from the fact layer itself, so the
+              // connection page reflects what the scheduled catch-up wrote.
+              const factTable =
+                service === "ga4" ? "ga4_api_facts" : service === "google_ads" ? "google_ads_api_facts" : "gsc_api_facts";
+              const factProperty = service === "google_ads" ? conn.ads_customer_id : conn.selected_property_id;
+              const propertyColumn = service === "google_ads" ? "customer_id" : "property_id";
+              const { data: latestRow } = await admin
+                .from(factTable)
+                .select("date")
+                .eq("organization_id", conn.organization_id)
+                .eq(propertyColumn, factProperty)
+                .order("date", { ascending: false })
+                .limit(1)
+                .maybeSingle();
+              const latest = latestRow?.date ? { latest_data_date: latestRow.date } : {};
               await admin
                 .from("google_connections")
                 .update(
                   chunkErrors.length
-                    ? { last_attempted_sync_at: now, last_error: chunkErrors[0]!.slice(0, 400) }
-                    : { last_attempted_sync_at: now, last_successful_sync_at: now, last_error: null },
+                    ? { last_attempted_sync_at: now, last_error: chunkErrors[0]!.slice(0, 400), ...latest }
+                    : { last_attempted_sync_at: now, last_successful_sync_at: now, last_error: null, ...latest },
                 )
                 .eq("id", conn.id);
             }
