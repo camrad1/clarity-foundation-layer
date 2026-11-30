@@ -123,3 +123,17 @@ The weighted canonical calculation is supported by the copied source inputs, sup
 Before activation, refresh the read-only comparison if source inputs changed, recheck live definitions, and coordinate client-reader changes with database activation. Then verify signed-in portfolio and restricted-community dashboards, exports, care types, Data Health warnings and the first newly generated v3 snapshot. Publishing remains a separate action requiring your instruction. No Google integrations, recovery jobs, mappings, permissions or unrelated reporting rules were changed.
 
 References: [WelcomeHome Occupancy Report](https://welcomehomesoftware.zendesk.com/hc/en-us/articles/4401916509844-Occupancy-Report), [Rent Roll Report](https://welcomehomesoftware.zendesk.com/hc/en-us/articles/4401923883412-Rent-Roll-Report), [Privacy Levels](https://welcomehomesoftware.zendesk.com/hc/en-us/articles/360061125632-Privacy-Levels-explained).
+## Pre-activation checks (Nov 30, 2026 ~23:00 UTC)
+
+- **Live definitions unchanged:** all 17 captured functions match their recorded fingerprints. Snapshots still 8 × v1.0 and 1,056 × v2.0; no v3.
+- **Source inputs current:** latest HousingContracts/Units sync writes were 22:06–22:07 UTC, before the comparison inputs were copied, so the 12-community figures above (894 / 1,014) reflect the latest available records.
+- **Rollback prepared:** `rollback.sql` restores the six replaced functions exactly as captured (grants are kept by replace) and removes the v3-only functions; additive v3 columns and any v3 snapshot rows are kept. Tested in the isolated database. Frontend rollback = restore the files in `frontend.patch` from the pre-activation commit and publish.
+- **Security:** candidate keeps existing policies, scope predicates and restricted grants; new internal helpers are service-role only.
+
+### Compatibility window (blocking until a publish time is agreed)
+
+1. Applying the database change switches current occupancy in Executive Overview, Flash, Occupancy and Sales immediately in the published app; the published screens remain compatible (same data shape; values can now be fractional).
+2. The published app's historical charts (Occupancy trend, monthly history, Community Trends) read the legacy whole-number snapshot columns. Version 3.0 snapshots leave those columns empty, so from the first v3 snapshot (next community-local overnight run, roughly 07:00–09:00 UTC) until the new frontend is published, those charts would show a gap for new days. Publishing the frontend before then avoids it.
+3. A source data-quality problem (missing/invalid factor or points) now produces an error instead of a number on current-occupancy screens. This is intended, but would be visible in production.
+
+Remaining reconciliation items: Belmare, Sonnet Hill and The Woodlake each include one financial-notice contract (physically moved out) the Board omits; kept by design.
