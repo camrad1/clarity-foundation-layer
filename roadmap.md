@@ -47,7 +47,7 @@
 - [ ] Flash Report performance: ~14s load; 55s timeout is temporary. Profile and optimize the underlying calculation.
 - [ ] Three financially eligible notice contracts (Belmare, Sonnet Hill, The Woodlake) vs Board reconciliation.
 - [ ] Remaining WelcomeHome reconciliation differences for tours, move-ins and move-outs.
-- [ ] Historical occupancy correction via official WelcomeHome imports (Sep 2 – Nov 30, 2026): waiting on the three CSVs; dry run → Cam review → activate. Findings: .lovable/reviews/historical-occupancy-import/findings.md
+- [ ] Historical occupancy correction via official WelcomeHome imports (Sep 2 – Nov 30, 2026): dry run done (.lovable/reviews/historical-occupancy-import/dry-run.md); waiting on Cam's review and Sep 1 decision → activate. Findings: .lovable/reviews/historical-occupancy-import/findings.md
   - [ ] Official imports take precedence over v1/v2 snapshots in historical readers (fixes Flash WK 4 = 919).
   - [ ] Update methodology notes (Flash, Occupancy, Sales, Community Trends, CSVs) after validation.
 - [ ] Verify the first naturally generated v3.0 daily snapshots (Dec 1 overnight run).
