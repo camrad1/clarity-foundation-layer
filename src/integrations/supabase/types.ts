@@ -5999,6 +5999,15 @@ export type Database = {
         }
         Returns: Json
       }
+      google_ads_paid_report_base: {
+        Args: {
+          _community_ids?: string[]
+          _end: string
+          _org_id: string
+          _start: string
+        }
+        Returns: Json
+      }
       google_roll_forward_chunks: {
         Args: never
         Returns: {

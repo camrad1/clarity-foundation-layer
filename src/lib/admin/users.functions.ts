@@ -358,6 +358,20 @@ export const sendPasswordSetupEmail = createServerFn({ method: "POST" })
     await assertOrgAdmin(context.supabase as never, data.organizationId);
     const email = assertEmail(data.email);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Only send to people who actually belong to this organization.
+    const { data: profiles } = await supabaseAdmin
+      .from("profiles")
+      .select("id")
+      .ilike("email", email);
+    const ids = (profiles ?? []).map((p: { id: string }) => p.id);
+    if (ids.length === 0) throw new Error("That person is not a member of this organization");
+    const { data: members } = await supabaseAdmin
+      .from("organization_memberships")
+      .select("user_id")
+      .eq("organization_id", data.organizationId)
+      .in("user_id", ids)
+      .limit(1);
+    if (!members || members.length === 0) throw new Error("That person is not a member of this organization");
     const { error } = await supabaseAdmin.auth.resetPasswordForEmail(
       email,
       data.redirectTo ? { redirectTo: data.redirectTo } : undefined,

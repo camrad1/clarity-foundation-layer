@@ -547,7 +547,9 @@ export const whFinalizeSync = createServerFn({ method: "POST" })
             .join(" | ")
             .slice(0, 1000) || null,
       })
-      .eq("id", data.syncRunId);
+      .eq("id", data.syncRunId)
+      .eq("organization_id", organizationId)
+      .eq("connection_id", connectionId);
 
     const through = units
       .map((r) => r.source_max_updated_at as string | null)
