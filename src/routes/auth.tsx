@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Signal } from "lucide-react";
 import { toast } from "sonner";
@@ -214,6 +214,11 @@ function AuthPage() {
 
           <p className="text-center text-sm text-muted-foreground">
             Need access? Contact cam@onelifeseniorliving.com.
+          </p>
+          <p className="text-center text-xs text-muted-foreground">
+            <Link to="/privacy" className="hover:text-foreground hover:underline">Privacy Policy</Link>
+            {" · "}
+            <Link to="/terms" className="hover:text-foreground hover:underline">Terms of Service</Link>
           </p>
         </div>
       </div>
