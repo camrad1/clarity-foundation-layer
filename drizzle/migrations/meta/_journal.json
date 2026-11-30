@@ -36,6 +36,20 @@
       "when": 1796080307814,
       "tag": "0004_occupancy_v3_report_timeouts",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796082480495,
+      "tag": "0005_official_care_type_occupancy_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796082781873,
+      "tag": "0006_official_history_precedence",
+      "breakpoints": true
     }
   ]
 }

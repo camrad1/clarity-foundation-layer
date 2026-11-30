@@ -224,7 +224,7 @@ export function OccupancyHistoryTab({ organizationId, communityIds, start, end }
       ["Beginning occupancy %", ...rows.map((r) => (r.beginning_pct == null ? "" : pct1(r.beginning_pct)))],
       ["Ending occupancy %", ...rows.map((r) => (r.ending_pct == null ? "" : pct1(r.ending_pct)))],
       [],
-      ["Methodology note: occupancy from Dec 1, 2026 uses the weighted method (metric version 3.0); earlier months use the previous contract-count method and were not recalculated."],
+      ["Methodology note: occupancy through Nov 30, 2026 comes from official WelcomeHome daily occupancy imports; occupancy from Dec 1, 2026 uses the weighted method (metric version 3.0). Earlier months were not recalculated under version 3.0."],
     ]);
 
   return (
@@ -234,12 +234,11 @@ export function OccupancyHistoryTab({ organizationId, communityIds, start, end }
       note={
         hasHistory ? (
           <>
-            Historical occupancy before ClarityIQ nightly snapshots is sourced from official imported
-            occupancy history. Beginning is the first stored day of the month and ending is the last —
-            daily values are never averaged, and periods with no stored record show —. From Dec 1, 2026
-            occupancy uses the weighted method (metric version 3.0); earlier months keep the previous
-            contract-count method and were not recalculated, so a change at that boundary is a
-            methodology change, not resident movement.
+            Occupancy through Nov 30, 2026 comes from official WelcomeHome daily occupancy imports; from
+            Dec 1, 2026 it comes from nightly snapshots using the weighted method (metric version 3.0).
+            Beginning is the first stored day of the month and ending is the last — daily values are never
+            averaged, and periods with no stored record show —. Earlier months were not recalculated under
+            version 3.0, so a change at that boundary can reflect the source change, not resident movement.
           </>
         ) : (
           <>

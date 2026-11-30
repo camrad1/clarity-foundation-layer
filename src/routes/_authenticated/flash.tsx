@@ -337,7 +337,7 @@ function FlashReportPage() {
     downloadCsv(`flash-${formatMonth(month).replace(" ", "-").toLowerCase()}.csv`, [
       header, starting, ...rowsOut, ...trackerRows,
       [],
-      ["Methodology note: current occupancy uses the weighted method (metric version 3.0) from Nov 30, 2026; earlier weeks use the previous contract-count method and were not recalculated."],
+      ["Methodology note: occupancy through Nov 30, 2026 comes from official WelcomeHome daily occupancy imports; current occupancy and snapshots from Dec 1, 2026 use the weighted method (metric version 3.0). Earlier weeks were not recalculated under version 3.0."],
     ]);
   };
 
@@ -438,11 +438,11 @@ function FlashReportPage() {
       >
         <WeekByWeekGrid data={data} loading={report.isLoading} occ={occ} />
         <p className="pt-2 text-[11px] text-muted-foreground">
-          Completed weeks show occupancy from that week's immutable daily snapshot; the in-progress week shows
-          current state. Dates before nightly snapshots began are shown as “—” and are never filled with
-          current-state data. Occupancy changed to the weighted method (metric version 3.0) on Nov 30, 2026 (snapshots from Dec 1):
-          earlier weeks use the previous contract-count method, so a change at that boundary is a methodology
-          change, not resident movement.
+          Completed weeks through Nov 30, 2026 show occupancy from official WelcomeHome daily occupancy imports;
+          from Dec 1, 2026 they show the immutable nightly snapshot (weighted method, metric version 3.0). The
+          in-progress week shows current state (version 3.0). Dates with no stored record are shown as “—” and are
+          never filled with current-state data. Earlier weeks were not recalculated under version 3.0, so a
+          small change at that boundary can reflect the source change, not resident movement.
         </p>
       </Section>
 
@@ -451,7 +451,7 @@ function FlashReportPage() {
       <Section
         title="Current summary"
         badge={<CurrentStateBadge />}
-        description="Occupancy reflects current WelcomeHome contract and unit state as of today. Completed weeks read their occupancy from that week's immutable daily snapshot. Move-ins, move-outs and sales activity are for the selected Flash week."
+        description="Occupancy reflects current WelcomeHome contract and unit state as of today. Completed weeks read their occupancy from official WelcomeHome daily imports through Nov 30, 2026 and from that week's immutable daily snapshot from Dec 1, 2026. Move-ins, move-outs and sales activity are for the selected Flash week."
       >
         <CurrentSummaryPanel
           occ={occ}

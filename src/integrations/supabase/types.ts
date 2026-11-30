@@ -320,6 +320,82 @@ export type Database = {
           },
         ]
       }
+      community_daily_occupancy_history_care_types: {
+        Row: {
+          beginning_occupied_units: number | null
+          care_type_label: string
+          community_id: string
+          ending_occupied_units: number | null
+          id: string
+          import_batch_id: string | null
+          imported_at: string
+          move_ins: number | null
+          move_outs: number | null
+          occupancy_date: string
+          organization_id: string
+          raw_source_community_name: string | null
+          source_file_name: string | null
+          source_type: string
+          total_units: number | null
+        }
+        Insert: {
+          beginning_occupied_units?: number | null
+          care_type_label: string
+          community_id: string
+          ending_occupied_units?: number | null
+          id?: string
+          import_batch_id?: string | null
+          imported_at?: string
+          move_ins?: number | null
+          move_outs?: number | null
+          occupancy_date: string
+          organization_id: string
+          raw_source_community_name?: string | null
+          source_file_name?: string | null
+          source_type?: string
+          total_units?: number | null
+        }
+        Update: {
+          beginning_occupied_units?: number | null
+          care_type_label?: string
+          community_id?: string
+          ending_occupied_units?: number | null
+          id?: string
+          import_batch_id?: string | null
+          imported_at?: string
+          move_ins?: number | null
+          move_outs?: number | null
+          occupancy_date?: string
+          organization_id?: string
+          raw_source_community_name?: string | null
+          source_file_name?: string | null
+          source_type?: string
+          total_units?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_daily_occupancy_history_care_typ_import_batch_id_fkey"
+            columns: ["import_batch_id"]
+            isOneToOne: false
+            referencedRelation: "occupancy_history_import_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_daily_occupancy_history_care_typ_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_daily_occupancy_history_care_types_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_daily_snapshot_care_types: {
         Row: {
           care_type_label: string
