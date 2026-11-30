@@ -1,5 +1,12 @@
 # ClarityIQ roadmap
 
+## WelcomeHome weighted occupancy correction
+- [x] Confirm live definitions and trace all downstream occupancy consumers.
+- [x] Stage a centralized numeric correction and client-reader changes without applying them to the shared production database.
+- [x] Validate all 12 communities, six benchmarks, zero/fractional/multi-space cases, care types and portfolio totals in an isolated database.
+- [x] Document snapshot version transition, regression/security checks, discrepancies and remaining acceptance gates.
+- [ ] Activate and verify corrected dashboards only after Cam reviews results (blocked by explicit no-production-change instruction).
+
 ## Done
 - [ ] Occupancy Capacity Basis (community-level canonical setting)
   - [x] Diagnose Sonnet Hill 52 vs 78 (rooms vs occupancy points)
