@@ -26,3 +26,8 @@
 - [x] Make the platform presentation the public homepage; redirect the former About URL.
 - [x] Align sign-in design and public navigation; preserve session and email-link routing.
 - [x] Verify public desktop/mobile pages, recovery controls, and protected routing.
+
+## Final Google integration validation
+- [x] Inspect daily-update priority and document current monitoring limitations.
+- [ ] Confirm published bounded Search Console catch-up and complete recovery (blocked by publication and 85 pending batches).
+- [ ] After recovery, validate all grains, duplicates, scheduled refresh, connection/Data Health displays, portfolio/community reports and preserved mappings; deliver final health report.
