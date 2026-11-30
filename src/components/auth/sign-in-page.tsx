@@ -209,6 +209,8 @@ export function AuthPage() {
             Need access? Contact cam@onelifeseniorliving.com.
           </p>
           <p className="text-center text-xs text-muted-foreground">
+            <Link to="/about" className="hover:text-foreground hover:underline">Discover Clarity IQ</Link>
+            {" · "}
             <Link to="/privacy" className="hover:text-foreground hover:underline">Privacy Policy</Link>
             {" · "}
             <Link to="/terms" className="hover:text-foreground hover:underline">Terms of Service</Link>

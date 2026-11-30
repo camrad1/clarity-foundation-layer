@@ -75,6 +75,11 @@
   --color-brand-soft: var(--clarity-primary-soft);
   --color-brand-border: var(--clarity-border);
   --color-brand-foreground: var(--clarity-primary-foreground);
+  --color-navy: var(--clarity-navy);
+  --color-navy-deep: var(--clarity-navy-deep);
+  --color-navy-foreground: var(--clarity-navy-foreground);
+  --color-navy-muted: var(--clarity-navy-muted);
+  --color-signal: var(--clarity-signal);
 
   --shadow-panel: 0 1px 2px oklch(0.22 0.03 250 / 0.06), 0 1px 1px oklch(0.22 0.03 250 / 0.04);
   --shadow-raised: 0 6px 24px -12px oklch(0.22 0.03 250 / 0.22);
@@ -91,6 +96,11 @@
   --clarity-primary-soft: oklch(0.975 0.009 245);
   --clarity-primary-foreground: oklch(0.99 0.002 250);
   --clarity-border: oklch(0.885 0.016 245);
+  --clarity-navy: oklch(0.235 0.045 254);
+  --clarity-navy-deep: oklch(0.18 0.04 256);
+  --clarity-navy-foreground: oklch(0.97 0.006 250);
+  --clarity-navy-muted: oklch(0.72 0.03 250);
+  --clarity-signal: oklch(0.78 0.11 205);
 
   --background: oklch(0.985 0.002 250);
   --foreground: oklch(0.22 0.024 254);
@@ -280,3 +290,17 @@
 
   a[href]::after { content: none !important; }
 }
+
+@utility reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  &[data-shown="true"] { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { opacity: 1; transform: none; transition: none; }
+}
+@utility flow-dash {
+  stroke-dasharray: 4 8;
+  animation: flow-dash 2.4s linear infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@keyframes flow-dash { to { stroke-dashoffset: -48; } }
