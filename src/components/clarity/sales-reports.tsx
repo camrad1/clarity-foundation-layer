@@ -223,6 +223,8 @@ export function OccupancyHistoryTab({ organizationId, communityIds, start, end }
       ["Ending occupancy #", ...rows.map((r) => r.ending_occupied ?? "")],
       ["Beginning occupancy %", ...rows.map((r) => (r.beginning_pct == null ? "" : pct1(r.beginning_pct)))],
       ["Ending occupancy %", ...rows.map((r) => (r.ending_pct == null ? "" : pct1(r.ending_pct)))],
+      [],
+      ["Methodology note: occupancy from Dec 1, 2026 uses the weighted method (metric version 3.0); earlier months use the previous contract-count method and were not recalculated."],
     ]);
 
   return (
@@ -234,7 +236,10 @@ export function OccupancyHistoryTab({ organizationId, communityIds, start, end }
           <>
             Historical occupancy before ClarityIQ nightly snapshots is sourced from official imported
             occupancy history. Beginning is the first stored day of the month and ending is the last —
-            daily values are never averaged, and periods with no stored record show —.
+            daily values are never averaged, and periods with no stored record show —. From Dec 1, 2026
+            occupancy uses the weighted method (metric version 3.0); earlier months keep the previous
+            contract-count method and were not recalculated, so a change at that boundary is a
+            methodology change, not resident movement.
           </>
         ) : (
           <>

@@ -240,7 +240,7 @@ function CommunityTrends() {
       <PageHeader
         eyebrow="Portfolio performance"
         title="Community Trends"
-        description="Compare sales, occupancy and digital engagement trends across every community in one view."
+        description="Compare sales, occupancy and digital engagement trends across every community in one view. Occupancy from Dec 1, 2026 uses the weighted method (metric version 3.0); earlier periods keep the previous contract-count method, so a step at that boundary is a methodology change."
       />
 
       <div className="sticky top-16 z-10 -mx-2 space-y-3 rounded-lg border border-border bg-background/95 px-4 py-3 backdrop-blur">

@@ -336,6 +336,8 @@ function FlashReportPage() {
     ];
     downloadCsv(`flash-${formatMonth(month).replace(" ", "-").toLowerCase()}.csv`, [
       header, starting, ...rowsOut, ...trackerRows,
+      [],
+      ["Methodology note: current occupancy uses the weighted method (metric version 3.0) from Nov 30, 2026; earlier weeks use the previous contract-count method and were not recalculated."],
     ]);
   };
 

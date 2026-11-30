@@ -440,6 +440,13 @@ function OccupancyHistory({
           />
         </ChartCard>
       )}
+      {points.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          Methodology change: points from Dec 1, 2026 use the weighted occupancy method (metric version 3.0);
+          earlier points use the previous contract-count method and were not recalculated. A step at that
+          boundary reflects the method change, not resident movement.
+        </p>
+      )}
     </section>
   );
 }

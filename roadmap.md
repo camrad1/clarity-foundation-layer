@@ -5,7 +5,7 @@
 - [x] Stage a centralized numeric correction and client-reader changes without applying them to the shared production database.
 - [x] Validate all 12 communities, six benchmarks, zero/fractional/multi-space cases, care types and portfolio totals in an isolated database.
 - [x] Document snapshot version transition, regression/security checks, discrepancies and remaining acceptance gates.
-- [ ] Activate and verify corrected dashboards only after Cam reviews results (blocked by explicit no-production-change instruction).
+- [x] Activate and verify corrected dashboards after Cam's approval.
 
 ## Done
 - [ ] Occupancy Capacity Basis (community-level canonical setting)
@@ -40,5 +40,12 @@
 - [ ] After recovery, validate all grains, duplicates, scheduled refresh, connection/Data Health displays, portfolio/community reports and preserved mappings; deliver final health report.
 
 - [x] Weighted occupancy v3 activated in the database and preview (Nov 30).
-- [ ] Publish frontend before ~07:00 UTC Dec 1 (Cam).
-- [ ] Verify first natural v3.0 snapshot on Dec 1; restricted-community user check; exports.
+- [x] Pre-publish checks: restricted-community access, CSV/PDF exports, methodology notes, security scan.
+- [x] Publish frontend before ~07:00 UTC Dec 1.
+
+## Occupancy follow-ups (separate investigation; not in the v3 release)
+- [ ] Flash Report performance: ~14s load; 55s timeout is temporary. Profile and optimize the underlying calculation.
+- [ ] Three financially eligible notice contracts (Belmare, Sonnet Hill, The Woodlake) vs Board reconciliation.
+- [ ] Remaining WelcomeHome reconciliation differences for tours, move-ins and move-outs.
+- [ ] Historical occupancy snapshot correction strategy (history before Dec 1, 2026 stays on the prior method; no rewrite approved).
+- [ ] Verify the first naturally generated v3.0 daily snapshots (Dec 1 overnight run).
