@@ -69,7 +69,7 @@ export const Route = createFileRoute("/api/public/google/oauth/callback")({
 
           const { data: connection } = await admin
             .from("google_connections")
-            .select("id")
+            .select("id, status, selected_property_id, ads_customer_id")
             .eq("organization_id", stateRow.organization_id)
             .eq("service", stateRow.service)
             .maybeSingle();
@@ -90,10 +90,20 @@ export const Route = createFileRoute("/api/public/google/oauth/callback")({
           if (!connectionId) throw new Error("Could not create the Google connection record.");
 
           await storeTokens(admin, connectionId, tokens);
+          // Reauthorizing a connection that is already fully configured keeps it
+          // "connected" so scheduled syncs keep running. Only an eligible prior
+          // status (connected/authorized) plus a saved property/customer qualifies;
+          // a disconnected or disabled record must be re-selected explicitly.
+          const hasConfig =
+            stateRow.service === "google_ads"
+              ? Boolean(connection?.ads_customer_id)
+              : Boolean(connection?.selected_property_id);
+          const keepConnected =
+            hasConfig && (connection?.status === "connected" || connection?.status === "authorized");
           await admin
             .from("google_connections")
             .update({
-              status: "authorized",
+              status: keepConnected ? "connected" : "authorized",
               google_account_email: emailFromIdToken(tokens.id_token),
               granted_scopes: tokens.scope ? tokens.scope.split(" ") : null,
               connected_by: stateRow.requested_by,
