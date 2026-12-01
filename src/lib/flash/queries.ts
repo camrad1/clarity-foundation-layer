@@ -10,6 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
  * validated WelcomeHome definitions verbatim.
  */
 
+import { reportingKey, reportingReadOptions } from "@/lib/reporting-query-policy";
+
 const db = supabase as any;
 
 export type FlashPeriod = {
@@ -120,16 +122,17 @@ export function useFlashReport(
   enabled = true,
 ) {
   return useQuery({
-    queryKey: ["wh_flash_report", organizationId, communityIds.join(","), start, end, month],
+    ...reportingReadOptions,
+    queryKey: reportingKey("wh_flash_report", organizationId, communityIds, start, end, month),
     enabled: !!organizationId && enabled,
-    queryFn: async (): Promise<FlashReport> => {
+    queryFn: async ({ signal }): Promise<FlashReport> => {
       const { data, error } = await db.rpc("wh_flash_report", {
         _org_id: organizationId,
-        _start: start,
-        _end: end,
-        _month: month,
+        _start: start.slice(0, 10),
+        _end: end.slice(0, 10),
+        _month: month.slice(0, 10),
         _community_ids: communityIds.length ? communityIds : null,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return data as FlashReport;
     },
@@ -571,7 +574,7 @@ export function useFlashReportsByCommunity(
     queries: communityIds.map((id) => ({
       queryKey: ["wh_flash_report", organizationId, id, start, end, month],
       enabled: !!organizationId && enabled,
-      queryFn: async (): Promise<FlashReport> => {
+      queryFn: async ({ signal }): Promise<FlashReport> => {
         const { data, error } = await db.rpc("wh_flash_report", {
           _org_id: organizationId,
           _start: start,

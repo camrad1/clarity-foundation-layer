@@ -17,6 +17,13 @@
   - [x] Data Health: Configured | Rooms | Occupancy points | Canonical basis + mismatch flags
   - [x] Downstream parity: Flash, Occupancy Intelligence, Sales Intelligence, nightly snapshots, projections, history, CSV/PDF
 
+## Reporting performance and data reliability (current task)
+- [ ] Prioritize Sales Summary/Trend timeouts: bounded retries, canonical request keys, cancellation, comparison overlap and independent error states.
+- [ ] Stage and test underlying sales query optimizations; activation requires Cam's approval.
+- [ ] Make Overview headline loading lightweight; correct Google source selection and Data Health coverage/error reporting.
+- [ ] Validate November/YTD, portfolio/community parity, request behavior and access; document timings, sync inefficiencies and rollback.
+- [ ] Review before any production database activation or publication (not authorized).
+
 ## Not started
 - [ ] Reconcile capacity basis individually for Belmare, The Esther, The Rawlin, Vineyard Henderson
 - [ ] Optimize `wh_sales_summary` / `wh_sales_trend` (statement timeouts on Sales Intelligence)

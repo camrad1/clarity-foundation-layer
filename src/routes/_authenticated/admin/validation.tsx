@@ -100,8 +100,6 @@ function Validation() {
                 period_end: v("period_end"),
                 expected_value: expected,
                 calculated_value: calculated,
-                difference:
-                  expected !== null && calculated !== null ? calculated - expected : null,
                 reviewer_notes: v("reviewer_notes") || null,
               });
               if (error) throw error;

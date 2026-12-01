@@ -1,3 +1,4 @@
+import { canonicalCommunityIds, reportingReadOptions } from "@/lib/reporting-query-policy";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -102,7 +103,7 @@ export const GA4_DIMENSION_LABELS: Record<Ga4Dimension, string> = {
 
 /** null = portfolio (property-wide totals); a list = mapped landing pages only. */
 function scope(communityIds: string[] | null | undefined): string[] | null {
-  return communityIds && communityIds.length ? communityIds : null;
+  return communityIds && communityIds.length ? canonicalCommunityIds(communityIds) : null;
 }
 
 export function useGa4Coverage(organizationId: string | null) {
@@ -139,17 +140,21 @@ export function useGa4Totals(
   includePartial = false,
 ) {
   const ids = scope(communityIds);
+  const start = period?.start.slice(0, 10);
+  const end = period?.end.slice(0, 10);
   return useQuery({
-    queryKey: ["ga4_daily_totals", organizationId, period?.start, period?.end, ids, includePartial],
+    ...reportingReadOptions,
+    queryKey: ["ga4_daily_totals", organizationId, start, end, ids, includePartial],
     enabled: !!organizationId && !!period,
-    queryFn: async (): Promise<Ga4Totals | null> => {
+    queryFn: async ({ signal }): Promise<Ga4Totals | null> => {
+      if (!organizationId || !start || !end) return null;
       const { data, error } = await supabase.rpc("ga4_daily_totals", {
-        _org_id: organizationId!,
-        _start: period!.start,
-        _end: period!.end,
+        _org_id: organizationId,
+        _start: start,
+        _end: end,
         ...(ids ? { _community_ids: ids } : {}),
         _include_partial: includePartial,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       const row = (data ?? [])[0] as Ga4Totals | undefined;
       return row ?? null;

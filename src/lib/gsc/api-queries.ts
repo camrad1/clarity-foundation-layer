@@ -276,7 +276,7 @@ export function useSearchDailyTotals(organizationId: string | null, period: Peri
     : { extent: "none" as const, first: null, last: null };
   const useApi = coverage.extent !== "none";
   const api = useApiDailyTotals(organizationId, useApi ? period : null);
-  const manual = useDailyTotals(organizationId, useApi ? null : period);
+  const manual = useDailyTotals(organizationId, !cov.isSuccess || useApi ? null : period);
   return {
     source: (useApi ? "api" : "manual") as GscSource,
     coverage,
@@ -293,6 +293,8 @@ export function useSearchDailyTotals(organizationId: string | null, period: Peri
       | null
       | undefined,
     isLoading: cov.isLoading || (useApi ? api.isLoading : manual.isLoading),
+    isError: cov.isError || (useApi ? api.isError : manual.isError),
+    error: cov.error ?? (useApi ? api.error : manual.error),
   };
 }
 

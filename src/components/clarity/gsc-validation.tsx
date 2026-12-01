@@ -149,7 +149,6 @@ export function GscValidation({ organizationId }: { organizationId: string | nul
         period_end: end,
         calculated_value: result.calculated,
         expected_value: result.source,
-        difference: result.difference,
         status: result.status as never,
         reviewer_notes:
           [

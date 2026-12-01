@@ -36,6 +36,7 @@ import {
   NewInquiriesTab,
   OccupancyHistoryTab,
 } from "@/components/clarity/sales-reports";
+import { reportingErrorMessage } from "@/lib/reporting-query-policy";
 import { ratio } from "@/lib/wh/metrics";
 import { comparisonSuffix, formatPeriodLabel } from "@/lib/date-ranges";
 import { cn } from "@/lib/utils";
@@ -112,18 +113,22 @@ function SalesIntelligence() {
   const ctx = useWhContext();
   const labels = useWhLabelMaps(ctx.connectionId);
   const budgets = useFlashBudgets(ctx.organizationId);
+  const [tab, setTab] = useState("funnel");
+  const needsSummary = ["funnel", "pipeline", "counselors", "sources", "occupancy"].includes(tab);
   const summary = useWhSalesSummary(
     ctx.organizationId,
     ctx.communityIds,
     ctx.dateRange.start,
     ctx.dateRange.end,
+    !ctx.loading && needsSummary,
   );
   // Global comparison picker wins; otherwise fall back to the prior equal-length period.
   const prior = ctx.comparisonRange ?? priorPeriod(ctx.dateRange.start, ctx.dateRange.end);
   const comparisonLabel = ctx.comparisonRange
     ? comparisonSuffix(ctx.comparisonMode)
     : "vs prior equal-length period";
-  const priorSummary = useWhSalesSummary(ctx.organizationId, ctx.communityIds, prior.start, prior.end);
+  const priorSummary = useWhSalesSummary(ctx.organizationId, ctx.communityIds, prior.start, prior.end,
+    !ctx.loading && summary.isSuccess && ["funnel", "sources"].includes(tab));
   // Occupancy comparison comes from the canonical historical resolver
   // (nightly snapshot first, official imported daily history next). Disabled
   // entirely when no comparison period is selected.
@@ -134,8 +139,8 @@ function SalesIntelligence() {
     prior.end,
     "daily",
   );
-  const trend = useWhSalesTrend(ctx.organizationId, ctx.communityIds, ctx.dateRange.end, 12);
-  const [tab, setTab] = useState("funnel");
+  const trend = useWhSalesTrend(ctx.organizationId, ctx.communityIds, ctx.dateRange.end, 12,
+    !ctx.loading && tab === "funnel" && summary.isSuccess && !priorSummary.isFetching);
 
   const trendData = useMemo(
     () =>
@@ -164,18 +169,96 @@ function SalesIntelligence() {
     );
   }
 
-  if (ctx.loading || summary.isLoading) {
-    return <div className="panel px-6 py-16 text-center text-sm text-muted-foreground">Loading CRM data…</div>;
-  }
-
-  if (summary.error) {
+  if (ctx.loading || summary.isPending || summary.isError || !needsSummary) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-8">
         <PageHeader eyebrow="Sales" title="Sales Intelligence" description="CRM-sourced sales performance." />
-        <EmptyState
-          title="Sales metrics could not be calculated"
-          description={(summary.error as Error).message}
-        />
+        <Tabs value={tab} onValueChange={setTab}>
+        <div className="-mx-1 overflow-x-auto px-1 pb-1">
+          <TabsList className="w-max">
+            <TabsTrigger value="funnel">Funnel</TabsTrigger>
+            <TabsTrigger value="occupancy-history">Occupancy history</TabsTrigger>
+            <TabsTrigger value="inquiries">New inquiries</TabsTrigger>
+            <TabsTrigger value="sources">Lead sources</TabsTrigger>
+            <TabsTrigger value="conversion">Conversion rates</TabsTrigger>
+            <TabsTrigger value="mi-sources">Move-ins by lead source</TabsTrigger>
+            <TabsTrigger value="lost-leads">Lost leads</TabsTrigger>
+            <TabsTrigger value="move-out-reasons">Move-out reasons</TabsTrigger>
+            <TabsTrigger value="pipeline">Pipeline health</TabsTrigger>
+            <TabsTrigger value="counselors">Counselors</TabsTrigger>
+            <TabsTrigger value="occupancy">Current occupancy</TabsTrigger>
+          </TabsList>
+        </div>
+
+          {["funnel", "pipeline", "counselors", "sources", "occupancy"].map(value => (
+            <TabsContent key={value} value={value} className="space-y-4 pt-6">
+              {summary.isError ? (
+                <div role="alert" className="panel space-y-3 p-5">
+                  <p className="text-sm text-destructive">{reportingErrorMessage(summary.error)}</p>
+                  <Button variant="outline" onClick={() => void summary.refetch()} disabled={summary.isFetching}>Retry sales report</Button>
+                </div>
+              ) : <p role="status" className="text-sm text-muted-foreground">Loading sales metrics…</p>}
+            </TabsContent>
+          ))}
+        {/* -------------------------------------------------------- Conversion rates */}
+        <TabsContent value="conversion" className="space-y-6 pt-6">
+          <ConversionRatesTab
+            organizationId={ctx.organizationId}
+            communityIds={ctx.communityIds}
+            range={ctx.dateRange}
+            prior={prior}
+            comparisonLabel={comparisonLabel}
+            priorLabel={formatPeriodLabel(prior)}
+            communityNames={ctx.communityNames}
+            counselorLabel={(id) => resolveLabel(labels.user, id, "Unassigned")}
+            leadSourceLabel={(id) => resolveLabel(labels.leadSource, id, "Unknown lead source")}
+            onDrill={(t) => setTab(t)}
+          />
+        </TabsContent>
+
+        {/* -------------------------------------------- Standard reports */}
+        <TabsContent value="occupancy-history" className="space-y-6 pt-6">
+          <OccupancyHistoryTab
+            organizationId={ctx.organizationId}
+            communityIds={ctx.communityIds}
+            start={ctx.dateRange.start}
+            end={ctx.dateRange.end}
+          />
+
+        </TabsContent>
+
+        <TabsContent value="mi-sources" className="space-y-6 pt-6">
+          <MoveInsByLeadSourceTab
+            organizationId={ctx.organizationId}
+            communityIds={ctx.communityIds}
+            end={ctx.dateRange.end}
+          />
+        </TabsContent>
+
+        <TabsContent value="move-out-reasons" className="space-y-6 pt-6">
+          <MoveOutReasonsTab
+            organizationId={ctx.organizationId}
+            communityIds={ctx.communityIds}
+            end={ctx.dateRange.end}
+          />
+        </TabsContent>
+
+        <TabsContent value="inquiries" className="space-y-6 pt-6">
+          <NewInquiriesTab
+            organizationId={ctx.organizationId}
+            communityIds={ctx.communityIds}
+            end={ctx.dateRange.end}
+          />
+        </TabsContent>
+
+        <TabsContent value="lost-leads" className="space-y-6 pt-6">
+          <LostLeadsTab
+            organizationId={ctx.organizationId}
+            communityIds={ctx.communityIds}
+            end={ctx.dateRange.end}
+          />
+        </TabsContent>
+        </Tabs>
       </div>
     );
   }
@@ -358,10 +441,11 @@ function SalesIntelligence() {
               />
             </ChartCard>
 
-            <MoveTrendCard data={trendData} loading={trend.isLoading} />
+            {trend.isError ? <p role="alert" className="text-sm text-destructive">{reportingErrorMessage(trend.error)}</p> : <MoveTrendCard data={trendData} loading={trend.isPending} />}
           </div>
 
-          <SalesTrendCard data={trendData} loading={trend.isLoading} />
+          {priorSummary.isError ? <p role="alert" className="text-sm text-destructive">Comparison: {reportingErrorMessage(priorSummary.error)}</p> : null}
+          {trend.isError ? <p role="alert" className="text-sm text-destructive">Sales trend: {reportingErrorMessage(trend.error)}</p> : <SalesTrendCard data={trendData} loading={trend.isPending} />}
 
           <section className="panel space-y-4 p-5">
             <div className="flex flex-wrap items-center gap-2">

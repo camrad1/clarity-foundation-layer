@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { CandidateValue } from "./metrics";
+import { reportingKey, reportingReadOptions } from "@/lib/reporting-query-policy";
 
 /**
  * Server-side WelcomeHome analytics.
@@ -114,15 +115,16 @@ export function useWhSalesSummary(
   enabled = true,
 ) {
   return useQuery({
-    queryKey: ["wh_sales_summary", organizationId, communityIds.join(","), start, end],
+    ...reportingReadOptions,
+    queryKey: reportingKey("wh_sales_summary", organizationId, communityIds, start, end),
     enabled: !!organizationId && enabled,
-    queryFn: async (): Promise<WhSalesSummary> => {
+    queryFn: async ({ signal }): Promise<WhSalesSummary> => {
       const { data, error } = await (supabase as any).rpc("wh_sales_summary", {
         _org_id: organizationId,
-        _start: start,
-        _end: end,
+        _start: start.slice(0, 10),
+        _end: end.slice(0, 10),
         _community_ids: communityIds.length ? communityIds : null,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return data as WhSalesSummary;
     },
@@ -150,17 +152,19 @@ export function useWhSalesTrend(
   communityIds: string[],
   end: string,
   months = 12,
+  enabled = true,
 ) {
   return useQuery({
-    queryKey: ["wh_sales_trend", organizationId, communityIds.join(","), end, months],
-    enabled: !!organizationId,
-    queryFn: async (): Promise<WhTrendRow[]> => {
+    ...reportingReadOptions,
+    queryKey: reportingKey("wh_sales_trend", organizationId, communityIds, end, months),
+    enabled: !!organizationId && enabled,
+    queryFn: async ({ signal }): Promise<WhTrendRow[]> => {
       const { data, error } = await (supabase as any).rpc("wh_sales_trend", {
         _org_id: organizationId,
-        _end: end,
+        _end: end.slice(0, 10),
         _months: months,
         _community_ids: communityIds.length ? communityIds : null,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return (data ?? []) as WhTrendRow[];
     },
@@ -177,15 +181,16 @@ export function useWhActivityMix(
   end: string,
 ) {
   return useQuery({
-    queryKey: ["wh_activity_mix", organizationId, communityIds.join(","), start, end],
+    ...reportingReadOptions,
+    queryKey: reportingKey("wh_activity_mix", organizationId, communityIds, start, end),
     enabled: !!organizationId,
-    queryFn: async (): Promise<WhActivityMixRow[]> => {
+    queryFn: async ({ signal }): Promise<WhActivityMixRow[]> => {
       const { data, error } = await (supabase as any).rpc("wh_activity_mix", {
         _org_id: organizationId,
-        _start: start,
-        _end: end,
+        _start: start.slice(0, 10),
+        _end: end.slice(0, 10),
         _community_ids: communityIds.length ? communityIds : null,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return (data ?? []) as WhActivityMixRow[];
     },
@@ -217,16 +222,17 @@ export function useWhProspectPage(
   pageSize = 50,
 ) {
   return useQuery({
-    queryKey: ["wh_prospect_page", organizationId, bucket, communityIds.join(","), page, pageSize],
+    ...reportingReadOptions,
+    queryKey: reportingKey("wh_prospect_page", organizationId, bucket, communityIds, page, pageSize),
     enabled: !!organizationId,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const { data, error } = await (supabase as any).rpc("wh_prospect_page", {
         _org_id: organizationId,
         _bucket: bucket,
         _community_ids: communityIds.length ? communityIds : null,
         _limit: pageSize,
         _offset: page * pageSize,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       const rows = (data ?? []) as WhProspectRow[];
       return { rows, total: rows.length ? Number(rows[0]!.total_count) : 0 };
@@ -267,17 +273,18 @@ export function useWhDepositPage(
   pageSize = 50,
 ) {
   return useQuery({
-    queryKey: ["wh_deposit_page", organizationId, communityIds.join(","), start, end, page, pageSize],
+    ...reportingReadOptions,
+    queryKey: reportingKey("wh_deposit_page", organizationId, communityIds, start, end, page, pageSize),
     enabled: !!organizationId,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const { data, error } = await (supabase as any).rpc("wh_deposit_page", {
         _org_id: organizationId,
-        _start: start,
-        _end: end,
+        _start: start.slice(0, 10),
+        _end: end.slice(0, 10),
         _community_ids: communityIds.length ? communityIds : null,
         _limit: pageSize,
         _offset: page * pageSize,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       const rows = (data ?? []) as WhDepositRow[];
       return { rows, total: rows.length ? Number(rows[0]!.total_count) : 0 };
@@ -314,18 +321,19 @@ export function useWhTourPage(
   pageSize = 50,
 ) {
   return useQuery({
-    queryKey: ["wh_tour_page", organizationId, communityIds.join(","), start, end, mode, page, pageSize],
+    ...reportingReadOptions,
+    queryKey: reportingKey("wh_tour_page", organizationId, communityIds, start, end, mode, page, pageSize),
     enabled: !!organizationId,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const { data, error } = await (supabase as any).rpc("wh_tour_page", {
         _org_id: organizationId,
-        _start: start,
-        _end: end,
+        _start: start.slice(0, 10),
+        _end: end.slice(0, 10),
         _community_ids: communityIds.length ? communityIds : null,
         _mode: mode,
         _limit: pageSize,
         _offset: page * pageSize,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       const rows = (data ?? []) as WhTourRow[];
       return { rows, total: rows.length ? Number(rows[0]!.total_count) : 0 };
@@ -336,13 +344,14 @@ export function useWhTourPage(
 /** Stored volume per source table vs the most recent sync's persisted rows. */
 export function useWhCompleteness(organizationId: string | null, communityIds: string[]) {
   return useQuery({
-    queryKey: ["wh_completeness", organizationId, communityIds.join(",")],
+    ...reportingReadOptions,
+    queryKey: reportingKey("wh_completeness", organizationId, communityIds),
     enabled: !!organizationId,
-    queryFn: async (): Promise<WhCompletenessRow[]> => {
+    queryFn: async ({ signal }): Promise<WhCompletenessRow[]> => {
       const { data, error } = await (supabase as any).rpc("wh_data_completeness", {
         _org_id: organizationId,
         _community_ids: communityIds.length ? communityIds : null,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return (data ?? []) as WhCompletenessRow[];
     },
@@ -372,13 +381,14 @@ export type WhExcludedUnitRow = {
  */
 export function useWhUnitCensusReport(organizationId: string | null, communityIds: string[]) {
   return useQuery({
-    queryKey: ["wh_unit_census_report", organizationId, communityIds.join(",")],
+    ...reportingReadOptions,
+    queryKey: reportingKey("wh_unit_census_report", organizationId, communityIds),
     enabled: !!organizationId,
-    queryFn: async (): Promise<WhExcludedUnitRow[]> => {
+    queryFn: async ({ signal }): Promise<WhExcludedUnitRow[]> => {
       const { data, error } = await (supabase as any).rpc("wh_unit_census_report", {
         _org_id: organizationId,
         _community_ids: communityIds.length ? communityIds : null,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return (data ?? []) as WhExcludedUnitRow[];
     },
@@ -419,18 +429,19 @@ export function useWhMoveInPage(
   pageSize = 50,
 ) {
   return useQuery({
-    queryKey: ["wh_move_in_page", organizationId, communityIds.join(","), start, end, mode, page, pageSize],
+    ...reportingReadOptions,
+    queryKey: reportingKey("wh_move_in_page", organizationId, communityIds, start, end, mode, page, pageSize),
     enabled: !!organizationId,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const { data, error } = await (supabase as any).rpc("wh_move_in_page", {
         _org_id: organizationId,
-        _start: start,
-        _end: end,
+        _start: start.slice(0, 10),
+        _end: end.slice(0, 10),
         _community_ids: communityIds.length ? communityIds : null,
         _mode: mode,
         _limit: pageSize,
         _offset: page * pageSize,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       const rows = (data ?? []) as WhMoveInRow[];
       return { rows, total: rows.length ? Number(rows[0]!.total_count) : 0 };
@@ -458,9 +469,10 @@ export type MetricValidationRecord = {
 /** Persisted reconciliation evidence for the organization (RLS: org admins). */
 export function useMetricValidationEvidence(organizationId: string | null, prefix = "wh.") {
   return useQuery({
+    ...reportingReadOptions,
     queryKey: ["metric_validation_checks", organizationId, prefix],
     enabled: !!organizationId,
-    queryFn: async (): Promise<MetricValidationRecord[]> => {
+    queryFn: async ({ signal }): Promise<MetricValidationRecord[]> => {
       const { data, error } = await (supabase as any)
         .from("metric_validation_checks")
         .select(

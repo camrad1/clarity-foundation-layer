@@ -1,3 +1,4 @@
+import { reportingKey, reportingReadOptions } from "@/lib/reporting-query-policy";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useFlashBudgets, type FlashBudgetRow } from "@/lib/flash/queries";
@@ -92,13 +93,14 @@ export type CurrentOccupancy = {
 
 export function useCurrentOccupancy(organizationId: string | null, communityIds: string[]) {
   return useQuery({
-    queryKey: ["wh_current_occupancy", organizationId, communityIds.join(",")],
+    ...reportingReadOptions,
+    queryKey: reportingKey("wh_current_occupancy", organizationId, communityIds),
     enabled: !!organizationId,
-    queryFn: async (): Promise<CurrentOccupancy> => {
+    queryFn: async ({ signal }): Promise<CurrentOccupancy> => {
       const { data, error } = await (supabase as any).rpc("wh_current_occupancy", {
         _org_id: organizationId,
         _community_ids: communityIds.length ? communityIds : null,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return data as CurrentOccupancy;
     },
