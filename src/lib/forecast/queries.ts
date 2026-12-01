@@ -210,3 +210,42 @@ export function useForecastImportBatches(organizationId: string | null) {
     },
   });
 }
+
+/** Admin-adjusted meeting dates for a month (empty when defaults apply). */
+export function useForecastMeetingDates(organizationId: string | null, month: string) {
+  return useQuery({
+    queryKey: ["forecast_meeting_dates", organizationId, month],
+    enabled: !!organizationId,
+    queryFn: async (): Promise<string[]> => {
+      const { data, error } = await db
+        .from("forecast_meeting_dates")
+        .select("meeting_date")
+        .eq("organization_id", organizationId)
+        .eq("forecast_month", monthStart(month))
+        .order("meeting_date");
+      if (error) throw error;
+      return (data ?? []).map((r: any) => r.meeting_date as string);
+    },
+  });
+}
+
+/** Move one meeting column (all communities) to a new date; admin-only in the database. */
+export function useMoveMeetingDate(organizationId: string | null, month: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { currentDates: string[]; oldDate: string; newDate: string }) => {
+      const { error } = await db.rpc("forecast_move_meeting_date", {
+        _org_id: organizationId,
+        _month: monthStart(month),
+        _current_dates: v.currentDates,
+        _old_date: v.oldDate,
+        _new_date: v.newDate,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["forecast_meeting_dates", organizationId, month] });
+      qc.invalidateQueries({ queryKey: ["forecast_entries", organizationId, month] });
+    },
+  });
+}

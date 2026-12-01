@@ -24,11 +24,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { useCommunities } from "@/lib/clarity-queries";
+import { useCommunities, useOrgRole } from "@/lib/clarity-queries";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
 import {
   formatMonthLabel,
   formatShortDate,
-  forecastDatesForMonth,
+  resolveForecastDates,
   isPastForecastWeek,
   monthEnd,
   monthStart,
@@ -37,6 +40,8 @@ import {
 } from "@/lib/forecast/period";
 import {
   useForecastEntries,
+  useForecastMeetingDates,
+  useMoveMeetingDate,
   useForecastActualsFinalized,
   useForecastEomActuals,
   useSaveForecast,
@@ -103,7 +108,13 @@ function ForecastTracker() {
     [communities.data, selectedIds],
   );
 
-  const dates = useMemo(() => forecastDatesForMonth(month), [month]);
+  const { isOrgAdmin } = useOrgRole(organizationId);
+  const meetingDates = useForecastMeetingDates(organizationId, month);
+  const moveDate = useMoveMeetingDate(organizationId, month);
+  const dates = useMemo(
+    () => resolveForecastDates(month, meetingDates.data),
+    [month, meetingDates.data],
+  );
   const entries = useForecastEntries(organizationId, month);
   const actuals = useForecastEomActuals(organizationId, month, selectedIds);
   const finalized = useForecastActualsFinalized(organizationId, month);
@@ -207,7 +218,50 @@ function ForecastTracker() {
                           isFinal && "border-l-2 border-brand-border bg-brand-soft/50",
                         )}
                       >
-                        {formatShortDate(d)}
+                        <span className="inline-flex items-center gap-1">
+                          {formatShortDate(d)}
+                          {isOrgAdmin ? (
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <button
+                                  type="button"
+                                  aria-label={`Change meeting date ${formatShortDate(d)}`}
+                                  className="rounded p-0.5 text-muted-foreground/70 hover:text-foreground"
+                                >
+                                  <Pencil className="h-3 w-3" />
+                                </button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-auto p-0" align="center">
+                                <Calendar
+                                  mode="single"
+                                  selected={new Date(`${d}T12:00:00`)}
+                                  defaultMonth={new Date(`${d}T12:00:00`)}
+                                  disabled={(day) => {
+                                    const iso = format(day, "yyyy-MM-dd");
+                                    return (
+                                      iso < monthStart(month) ||
+                                      iso > monthEnd(month) ||
+                                      (iso !== d && dates.includes(iso))
+                                    );
+                                  }}
+                                  onSelect={(day) => {
+                                    if (!day) return;
+                                    const iso = format(day, "yyyy-MM-dd");
+                                    if (iso === d) return;
+                                    moveDate.mutate(
+                                      { currentDates: dates, oldDate: d, newDate: iso },
+                                      {
+                                        onSuccess: () => toast.success(`Meeting moved to ${formatShortDate(iso)}`),
+                                        onError: (e: any) => toast.error(e?.message ?? "Could not change the date"),
+                                      },
+                                    );
+                                  }}
+                                  className="p-3 pointer-events-auto"
+                                />
+                              </PopoverContent>
+                            </Popover>
+                          ) : null}
+                        </span>
                         {isFinal ? (
                           <span className="mt-0.5 block text-[0.6rem] font-normal uppercase tracking-wide text-muted-foreground">
                             Final

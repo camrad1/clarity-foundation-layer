@@ -1327,6 +1327,42 @@ export type Database = {
           },
         ]
       }
+      forecast_meeting_dates: {
+        Row: {
+          forecast_month: string
+          id: string
+          meeting_date: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          forecast_month: string
+          id?: string
+          meeting_date: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          forecast_month?: string
+          id?: string
+          meeting_date?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "forecast_meeting_dates_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       forecast_weekly_entries: {
         Row: {
           community_id: string
@@ -6029,6 +6065,16 @@ export type Database = {
           move_outs: number
           net_move_ins: number
         }[]
+      }
+      forecast_move_meeting_date: {
+        Args: {
+          _current_dates: string[]
+          _month: string
+          _new_date: string
+          _old_date: string
+          _org_id: string
+        }
+        Returns: undefined
       }
       further_activate_matches: {
         Args: { _org_id: string }

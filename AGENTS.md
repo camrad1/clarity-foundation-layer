@@ -23,3 +23,4 @@
 
 - Search Console reporting coverage uses gsc_api_coverage_dates (first/last/missing dates, no row counts); a period is full only with no missing days. Why: exact counts over ~3M rows exceeded the browser timeout and first..last does not prove continuity.
 - Sales Intelligence reads wh_sales_summary_lite plus the shared wh_current_occupancy result. Why: avoids recalculating occupancy per sales request; metric definitions stay those of wh_sales_summary.
+- Forecast Tracker meeting columns default to Mondays before Dec 2026 and Wednesdays from Dec 2026; admin adjustments live in forecast_meeting_dates and move entries only via forecast_move_meeting_date. Why: preserves history and keeps values attached to their column.

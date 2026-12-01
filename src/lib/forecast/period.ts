@@ -1,7 +1,8 @@
 /**
  * Forecast Tracker calendar.
  *
- * Weekly forecasts are recorded against Mondays. This is independent of both
+ * Weekly forecasts are recorded against Mondays through November 2026 and
+ * Wednesdays from December 2026 (admins may adjust individual dates). This is independent of both
  * the generic analytics presets and the Flash Sunday–Saturday period.
  */
 
@@ -34,14 +35,31 @@ export function monthEnd(date: string): string {
   return fmt(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)));
 }
 
-/** Every Monday that falls inside the selected calendar month. */
+/** First month whose default forecast meetings fall on Wednesdays. */
+export const WEDNESDAY_MEETINGS_FROM = "2026-12-01";
+
+/** Default meeting weekday: Monday (1) before Dec 2026, Wednesday (3) after. */
+export function meetingWeekday(month: string): number {
+  return monthStart(month) >= WEDNESDAY_MEETINGS_FROM ? 3 : 1;
+}
+
+/**
+ * Columns for a month: saved admin adjustments when present, otherwise every
+ * default meeting weekday in the month. Always sorted and de-duplicated.
+ */
+export function resolveForecastDates(month: string, saved: string[] | null | undefined): string[] {
+  const base = saved && saved.length > 0 ? saved : forecastDatesForMonth(month);
+  return Array.from(new Set(base)).sort();
+}
+
+/** Every default meeting weekday that falls inside the selected calendar month. */
 export function forecastDatesForMonth(month: string): string[] {
+  const weekday = meetingWeekday(month);
   const start = toUTC(monthStart(month));
   const end = toUTC(monthEnd(month));
   const out: string[] = [];
   let cursor = new Date(start.getTime());
-  // advance to the first Monday of the month
-  while (cursor.getUTCDay() !== 1) cursor = new Date(cursor.getTime() + MS_DAY);
+  while (cursor.getUTCDay() !== weekday) cursor = new Date(cursor.getTime() + MS_DAY);
   while (cursor.getTime() <= end.getTime()) {
     out.push(fmt(cursor));
     cursor = new Date(cursor.getTime() + 7 * MS_DAY);
