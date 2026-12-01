@@ -47,6 +47,8 @@ import {
   useGa4Totals,
 } from "@/lib/google/ga4-queries";
 import { useAppState } from "@/state/app-state";
+import { reportingErrorMessage } from "@/lib/reporting-query-policy";
+import { useSearchDailyTotals, useGscApiCoverage } from "@/lib/gsc/api-queries";
 import { cn } from "@/lib/utils";
 
 
@@ -199,31 +201,31 @@ function Overview() {
 
   // Canonical sources — identical to Occupancy Intelligence, Flash Report,
   // Sales Intelligence and Marketing Intelligence. No KPI is redefined here.
-  const { occupancy, budgetRows } = useOccupancyWithBudget(ctx.organizationId, ctx.communityIds);
-  // These portfolio aggregates are individually heavy, and running them
-  // concurrently pushes the database past its statement timeout. They are
-  // therefore chained: each one starts when the previous has landed.
+  const scopedOrganizationId = ctx.loading ? null : ctx.organizationId;
+  const { occupancy, budgetRows } = useOccupancyWithBudget(scopedOrganizationId, ctx.communityIds);
+  // Flash still waits for current occupancy; independent sales and marketing
+  // metrics do not wait for Flash. Lightweight replacement readers are staged.
   const flash = useFlashReport(
-    ctx.organizationId,
+    scopedOrganizationId,
     ctx.communityIds,
     week.start,
     week.end,
     month,
     !!occupancy.data,
   );
-  const sales = useWhSalesSummary(ctx.organizationId, ctx.communityIds, start, end, !!flash.data);
+  const sales = useWhSalesSummary(ctx.organizationId, ctx.communityIds, start, end, !ctx.loading);
   const priorSales = useWhSalesSummary(
     ctx.organizationId,
     ctx.communityIds,
     comparisonRange?.start ?? start,
     comparisonRange?.end ?? end,
-    !!comparisonRange && sales.isFetched,
+    !!comparisonRange && sales.isSuccess,
   );
-  const trend = useOccupancyTrend(ctx.organizationId, ctx.communityIds, start, end, "daily");
-  const snapshotHealth = useSnapshotHealth(ctx.organizationId, ctx.communityIds);
+  const trend = useOccupancyTrend(scopedOrganizationId, ctx.communityIds, start, end, "daily");
+  const snapshotHealth = useSnapshotHealth(scopedOrganizationId, ctx.communityIds);
 
-  const gsc = useDailyTotals(ctx.organizationId, { start, end });
-  const priorGsc = useDailyTotals(ctx.organizationId, comparisonRange);
+  const gsc = useSearchDailyTotals(scopedOrganizationId, { start, end });
+  const priorGsc = useSearchDailyTotals(scopedOrganizationId, comparisonRange);
 
   const rows = occupancy.data?.communities ?? [];
   const totals = occupancy.data?.totals;
@@ -293,7 +295,9 @@ function Overview() {
           title="Portfolio snapshot"
           hint={`Occupancy and move activity are current state as of ${occupancy.data?.asOf ?? "today"} — not affected by the selected date range.`}
         />
-        {occupancy.isLoading || !flash.data ? (
+        {occupancy.isError ? (
+          <p role="alert" className="text-sm text-destructive">{reportingErrorMessage(occupancy.error)}</p>
+        ) : occupancy.isLoading ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="kpi-card h-32 animate-pulse" />
@@ -371,6 +375,8 @@ function Overview() {
         )}
       </section>
 
+      {flash.isError ? <p role="alert" className="text-sm text-destructive">Move activity and projections: {reportingErrorMessage(flash.error)}</p> : null}
+
       {/* 4 — Marketing & Sales Pulse -------------------------------------- */}
       <MarketingSalesPulse
         loading={sales.isLoading}
@@ -378,6 +384,8 @@ function Overview() {
         summary={sales.data ?? null}
         gsc={(gsc.data as GscTotals | null | undefined) ?? null}
         gscLoading={gsc.isLoading}
+        gscError={gsc.error}
+        gscSource={gsc.source}
         rangeLabel={formatRangeLabel(dateRange)}
         period={{ start, end }}
         organizationId={ctx.organizationId}
@@ -474,13 +482,16 @@ function DataThrough({
   snapshotDate: string | null;
 }) {
   const coverage = useActiveGrainCoverage(organizationId);
+  const apiCoverage = useGscApiCoverage(organizationId);
   const searchDate = useMemo(() => {
+    const apiDate = apiCoverage.data?.find(r => r.grain === "date")?.last_date;
+    if (apiDate) return apiDate;
     let latest: string | null = null;
     for (const g of coverage.data ?? []) {
       if (g.period_end && (!latest || g.period_end > latest)) latest = g.period_end;
     }
     return latest;
-  }, [coverage.data]);
+  }, [coverage.data, apiCoverage.data]);
 
   const operational = [welcomeHomeDate, snapshotDate].filter(Boolean) as string[];
   const headline = operational.length ? operational.sort().slice(-1)[0]! : null;
@@ -540,6 +551,8 @@ function MarketingSalesPulse({
   summary,
   gsc,
   gscLoading,
+  gscError,
+  gscSource,
   rangeLabel,
   period,
   organizationId,
@@ -552,6 +565,8 @@ function MarketingSalesPulse({
   summary: { inquiries: number; tours: number; reTours: number; deposits: number } | null;
   gsc: GscTotals | null;
   gscLoading: boolean;
+  gscError: unknown;
+  gscSource: string;
   rangeLabel: string;
   period: { start: string; end: string };
   organizationId: string | null;
@@ -560,7 +575,7 @@ function MarketingSalesPulse({
 }) {
   // Search Console coverage is stated honestly: daily facts either cover the
   // selected range or they do not. Nothing is prorated or estimated.
-  const hasSearch = !!gsc && gsc.impressions + gsc.clicks > 0;
+  const hasSearch = !!gsc && gsc.days > 0;
   const partial =
     hasSearch && ((gsc!.last_date ?? "") < period.end || (gsc!.first_date ?? period.start) > period.start);
 
@@ -573,25 +588,18 @@ function MarketingSalesPulse({
           date filter, or open Sales Intelligence directly. No values are estimated.
         </p>
       ) : null}
-      {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="kpi-card h-28 animate-pulse" />
-          ))}
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <KpiCard label="New inquiries" value={num(summary?.inquiries ?? null)} to="/sales" />
-          <KpiCard label="Completed tours" value={num(summary?.tours ?? null)} to="/sales" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <KpiCard label="New inquiries" value={loading ? "Loading…" : num(summary?.inquiries ?? null)} to="/sales" />
+          <KpiCard label="Completed tours" value={loading ? "Loading…" : num(summary?.tours ?? null)} to="/sales" />
           <KpiCard
             label="Re-tours"
-            value={num(summary?.reTours ?? null)}
+            value={loading ? "Loading…" : num(summary?.reTours ?? null)}
             context="Repeat completed tours"
             to="/sales"
           />
           <KpiCard
             label="Deposits"
-            value={num(summary?.deposits ?? null)}
+            value={loading ? "Loading…" : num(summary?.deposits ?? null)}
             badge="Provisional"
             context="Distinct depositors with a standard deposit in the period"
             to="/sales"
@@ -605,13 +613,13 @@ function MarketingSalesPulse({
               badge={partial ? "Partial" : undefined}
               context={
                 partial
-                  ? `Imports cover ${gsc!.first_date} – ${gsc!.last_date} of this range`
-                  : `${gsc!.days} days of imported daily data`
+                  ? `${gscSource === "api" ? "API data" : "Imports"} cover ${gsc!.first_date} – ${gsc!.last_date} of this range`
+                  : `${gsc!.days} days of ${gscSource === "api" ? "API" : "imported"} daily data`
               }
               to="/marketing"
             />
           ) : (
-            <UnavailableCard label="Organic search clicks" />
+            <UnavailableCard label="Organic search clicks" error={gscError} />
           )}
           {gscLoading ? (
             <div className="kpi-card h-28 animate-pulse" />
@@ -626,7 +634,7 @@ function MarketingSalesPulse({
               to="/marketing"
             />
           ) : (
-            <UnavailableCard label="Organic search impressions" />
+            <UnavailableCard label="Organic search impressions" error={gscError} />
           )}
           <Ga4PulseCards
             organizationId={organizationId}
@@ -634,8 +642,7 @@ function MarketingSalesPulse({
             communityIds={communityFiltered ? communityIds : null}
             communityFiltered={communityFiltered}
           />
-        </div>
-      )}
+      </div>
     </section>
   );
 }
@@ -672,8 +679,9 @@ function Ga4PulseCards({
     );
   }
 
+  if (totals.isError) return <p role="alert" className="text-sm text-destructive">Website traffic: {reportingErrorMessage(totals.error)}</p>;
   const data = totals.data;
-  if (!data || !data.sessions) {
+  if (!data || !data.days) {
     return (
       <div className="kpi-card h-full space-y-1.5 p-5">
         <p className="eyebrow">Website sessions</p>
@@ -722,14 +730,13 @@ function Ga4PulseCards({
   );
 }
 
-function UnavailableCard({ label }: { label: string }) {
+function UnavailableCard({ label, error }: { label: string; error: unknown }) {
   return (
     <div className="kpi-card h-full space-y-1.5 p-5">
       <p className="eyebrow">{label}</p>
       <p className="font-display text-2xl font-semibold tracking-tight text-muted-foreground">{na}</p>
       <p className="text-xs leading-snug text-muted-foreground">
-        No Search Console daily export covers this date range. Import one from Admin → Search
-        Console Imports; nothing is estimated.
+        {error ? reportingErrorMessage(error) : "No applicable Search Console daily data covers this range. Missing dates are not treated as zero activity."}
       </p>
     </div>
   );

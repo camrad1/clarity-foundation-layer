@@ -18,6 +18,7 @@ import { Ga4HealthSection } from "@/components/clarity/ga4-health";
 import { FurtherHealthSection } from "@/components/clarity/further-health";
 import { WhLookupCoveragePanel } from "@/components/clarity/wh-lookup-coverage";
 import { OccupancyReconciliationPanel } from "@/components/clarity/occupancy-reconciliation";
+import { reportingErrorMessage } from "@/lib/reporting-query-policy";
 import { useAppState } from "@/state/app-state";
 
 export const Route = createFileRoute("/_authenticated/data-health")({
@@ -29,6 +30,8 @@ export const Route = createFileRoute("/_authenticated/data-health")({
         content:
           "Connection status, sync freshness and import results for every ClarityIQ data source.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:title", content: "Data Health — ONELIFE Marketing Performance Hub" },
       {
         property: "og:description",
@@ -179,6 +182,8 @@ function DataHealth() {
         <h2 className="text-sm font-semibold text-foreground">Search Console API freshness</h2>
         {apiCoverage.isLoading ? (
           <div className="panel px-6 py-10 text-center text-sm text-muted-foreground">Loading…</div>
+        ) : apiCoverage.isError ? (
+          <p role="alert" className="text-sm text-destructive">Search Console coverage: {reportingErrorMessage(apiCoverage.error)}</p>
         ) : !apiRows.length ? (
           <EmptyState
             title="No Search Console API data yet"
@@ -332,8 +337,7 @@ function DataHealth() {
               <article key={label} className="panel p-5">
                 <p className="text-sm font-medium text-foreground">{label}</p>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Not yet measurable. Coverage is computed once source data is flowing; no
-                  placeholder percentage is shown.
+                  A validated completeness percentage is not available for this measure. Stored source coverage and synchronization outcomes are reported above; this is not evidence that source data is absent.
                 </p>
               </article>
             ),

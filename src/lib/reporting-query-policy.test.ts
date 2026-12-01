@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
-import { reportingKey, reportingReadOptions, isReportingTimeout } from './reporting-query-policy';
+import { reportingKey, reportingReadOptions, reportingEnabled, isReportingTimeout } from './reporting-query-policy';
 
 describe('expensive reporting request protection', () => {
   it('deduplicates identical concurrent reads despite community order and timestamp format', async () => {
@@ -35,6 +35,22 @@ describe('expensive reporting request protection', () => {
     unsubscribe();
     assert.equal(aborted, true);
     client.clear();
+  });
+  it('does not rerun a failed report when a tab is re-enabled, but permits explicit retry', async () => {
+    const client = new QueryClient();
+    let calls = 0;
+    const options = { ...reportingReadOptions, queryKey: ['failed-tab'], queryFn: async () => {
+      calls += 1; throw { code: '57014' };
+    } };
+    await assert.rejects(client.fetchQuery(options));
+    const observer = new QueryObserver(client, { ...options, enabled: reportingEnabled(false) });
+    const unsubscribe = observer.subscribe(() => {});
+    observer.setOptions({ ...options, enabled: reportingEnabled(true) });
+    await new Promise(r => setTimeout(r, 20));
+    assert.equal(calls, 1);
+    await observer.refetch();
+    assert.equal(calls, 2);
+    unsubscribe(); client.clear();
   });
   it('retains independent metrics when another report fails', async () => {
     const client = new QueryClient();

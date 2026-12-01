@@ -1,3 +1,4 @@
+import { reportingErrorMessage } from "@/lib/reporting-query-policy";
 import { format, formatDistanceToNow } from "date-fns";
 import { Link } from "@tanstack/react-router";
 import { StatusPill } from "@/components/clarity/status-pill";
@@ -40,7 +41,7 @@ export function FurtherHealthSection({ organizationId }: { organizationId: strin
   const matchCoverage =
     c && c.leads > 0
       ? `${(matches.data?.active ?? 0).toLocaleString()} of ${c.leads.toLocaleString()} leads`
-      : "No leads synced yet";
+      : counts.isError || matches.isError ? "Coverage query failed" : counts.isPending ? "Loading…" : "No leads synced yet";
 
   return (
     <section className="space-y-3">
@@ -51,6 +52,7 @@ export function FurtherHealthSection({ organizationId }: { organizationId: strin
         </Link>
       </div>
 
+      {counts.isError || freshness.isError || matches.isError || syncState.isError ? <p role="alert" className="text-sm text-destructive">{reportingErrorMessage(counts.error ?? freshness.error ?? matches.error ?? syncState.error)}</p> : null}
       {connection.isLoading ? (
         <div className="panel px-6 py-10 text-center text-sm text-muted-foreground">Loading…</div>
       ) : (
@@ -75,7 +77,7 @@ export function FurtherHealthSection({ organizationId }: { organizationId: strin
               <dd className="text-foreground">
                 {freshness.data?.leads
                   ? format(new Date(freshness.data.leads), "MMM d, yyyy h:mm a")
-                  : "No leads"}
+                  : freshness.isError ? "Freshness query failed" : freshness.isPending ? "Loading…" : "No dated lead records"}
               </dd>
             </div>
             <div>
@@ -95,7 +97,7 @@ export function FurtherHealthSection({ organizationId }: { organizationId: strin
               <dd className="text-foreground">
                 {freshness.data?.events
                   ? format(new Date(freshness.data.events), "MMM d, yyyy h:mm a")
-                  : "No events"}
+                  : freshness.isError ? "Freshness query failed" : freshness.isPending ? "Loading…" : "No dated event records"}
               </dd>
             </div>
             <div>

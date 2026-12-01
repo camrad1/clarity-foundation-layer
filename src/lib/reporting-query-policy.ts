@@ -7,6 +7,11 @@ export const reportingReadOptions = {
   staleTime: 60_000,
 } as const;
 
+/** Re-enabling a tab must not implicitly rerun an already failed statement. */
+export function reportingEnabled(requested: boolean) {
+  return (query: { state: { status: string } }) => requested && query.state.status !== 'error';
+}
+
 export function canonicalCommunityIds(ids: readonly string[]): string[] {
   return [...new Set(ids)].sort();
 }

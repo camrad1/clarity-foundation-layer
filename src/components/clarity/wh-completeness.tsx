@@ -1,3 +1,4 @@
+import { reportingErrorMessage } from "@/lib/reporting-query-policy";
 import { DataTable } from "@/components/clarity/data-table";
 import { EmptyState } from "@/components/clarity/empty-state";
 import { useWhCompleteness } from "@/lib/wh/summary";
@@ -28,7 +29,7 @@ export function WhCompletenessPanel() {
           difference.
         </p>
       </div>
-      <DataTable
+      {rows.isError ? <p role="alert" className="text-sm text-destructive">{reportingErrorMessage(rows.error)}</p> : <DataTable
         columns={[
           { key: "t", header: "Source table", render: (r: any) => r.source_table },
           {
@@ -57,7 +58,7 @@ export function WhCompletenessPanel() {
         rows={(rows.data ?? []) as any[]}
         loading={rows.isLoading}
         empty={<EmptyState title="No WelcomeHome records stored yet" />}
-      />
+      />}
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { reportingErrorMessage } from "@/lib/reporting-query-policy";
 import { DataTable } from "@/components/clarity/data-table";
 import { EmptyState } from "@/components/clarity/empty-state";
 import { StatusPill } from "@/components/clarity/status-pill";
@@ -17,6 +18,9 @@ export function WhHealthSection({ organizationId }: { organizationId: string | n
   const syncState = useWhSyncState(connectionId);
   const discovered = useWhSourceCommunities(connectionId);
   const communities = useCommunities(organizationId);
+
+  if (connection.isPending) return <p role="status" className="text-sm text-muted-foreground">Loading WelcomeHome connection…</p>;
+  if (connection.isError) return <p role="alert" className="text-sm text-destructive">{reportingErrorMessage(connection.error)}</p>;
 
   if (!connection.data) {
     return (
@@ -43,6 +47,7 @@ export function WhHealthSection({ organizationId }: { organizationId: string | n
   return (
     <section className="space-y-3">
       <h2 className="text-sm font-semibold text-foreground">WelcomeHome freshness</h2>
+      {syncState.isError ? <p role="alert" className="text-sm text-destructive">Synchronization history: {reportingErrorMessage(syncState.error)}</p> : null}
       <div className="grid gap-4 md:grid-cols-4">
         <div className="panel space-y-1 p-5">
           <p className="eyebrow">Connection</p>

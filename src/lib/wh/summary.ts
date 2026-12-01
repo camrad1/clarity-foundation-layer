@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { CandidateValue } from "./metrics";
-import { reportingKey, reportingReadOptions } from "@/lib/reporting-query-policy";
+import { reportingKey, reportingReadOptions, reportingEnabled } from "@/lib/reporting-query-policy";
 
 /**
  * Server-side WelcomeHome analytics.
@@ -117,7 +117,7 @@ export function useWhSalesSummary(
   return useQuery({
     ...reportingReadOptions,
     queryKey: reportingKey("wh_sales_summary", organizationId, communityIds, start, end),
-    enabled: !!organizationId && enabled,
+    enabled: reportingEnabled(!!organizationId && enabled),
     queryFn: async ({ signal }): Promise<WhSalesSummary> => {
       const { data, error } = await (supabase as any).rpc("wh_sales_summary", {
         _org_id: organizationId,
@@ -157,7 +157,7 @@ export function useWhSalesTrend(
   return useQuery({
     ...reportingReadOptions,
     queryKey: reportingKey("wh_sales_trend", organizationId, communityIds, end, months),
-    enabled: !!organizationId && enabled,
+    enabled: reportingEnabled(!!organizationId && enabled),
     queryFn: async ({ signal }): Promise<WhTrendRow[]> => {
       const { data, error } = await (supabase as any).rpc("wh_sales_trend", {
         _org_id: organizationId,
@@ -183,7 +183,7 @@ export function useWhActivityMix(
   return useQuery({
     ...reportingReadOptions,
     queryKey: reportingKey("wh_activity_mix", organizationId, communityIds, start, end),
-    enabled: !!organizationId,
+    enabled: reportingEnabled(!!organizationId),
     queryFn: async ({ signal }): Promise<WhActivityMixRow[]> => {
       const { data, error } = await (supabase as any).rpc("wh_activity_mix", {
         _org_id: organizationId,
@@ -223,8 +223,8 @@ export function useWhProspectPage(
 ) {
   return useQuery({
     ...reportingReadOptions,
-    queryKey: reportingKey("wh_prospect_page", organizationId, bucket, communityIds, page, pageSize),
-    enabled: !!organizationId,
+    queryKey: reportingKey("wh_prospect_page", organizationId, communityIds, bucket, page, pageSize),
+    enabled: reportingEnabled(!!organizationId),
     queryFn: async ({ signal }) => {
       const { data, error } = await (supabase as any).rpc("wh_prospect_page", {
         _org_id: organizationId,
@@ -275,7 +275,7 @@ export function useWhDepositPage(
   return useQuery({
     ...reportingReadOptions,
     queryKey: reportingKey("wh_deposit_page", organizationId, communityIds, start, end, page, pageSize),
-    enabled: !!organizationId,
+    enabled: reportingEnabled(!!organizationId),
     queryFn: async ({ signal }) => {
       const { data, error } = await (supabase as any).rpc("wh_deposit_page", {
         _org_id: organizationId,
@@ -323,7 +323,7 @@ export function useWhTourPage(
   return useQuery({
     ...reportingReadOptions,
     queryKey: reportingKey("wh_tour_page", organizationId, communityIds, start, end, mode, page, pageSize),
-    enabled: !!organizationId,
+    enabled: reportingEnabled(!!organizationId),
     queryFn: async ({ signal }) => {
       const { data, error } = await (supabase as any).rpc("wh_tour_page", {
         _org_id: organizationId,
@@ -346,7 +346,7 @@ export function useWhCompleteness(organizationId: string | null, communityIds: s
   return useQuery({
     ...reportingReadOptions,
     queryKey: reportingKey("wh_completeness", organizationId, communityIds),
-    enabled: !!organizationId,
+    enabled: reportingEnabled(!!organizationId),
     queryFn: async ({ signal }): Promise<WhCompletenessRow[]> => {
       const { data, error } = await (supabase as any).rpc("wh_data_completeness", {
         _org_id: organizationId,
@@ -383,7 +383,7 @@ export function useWhUnitCensusReport(organizationId: string | null, communityId
   return useQuery({
     ...reportingReadOptions,
     queryKey: reportingKey("wh_unit_census_report", organizationId, communityIds),
-    enabled: !!organizationId,
+    enabled: reportingEnabled(!!organizationId),
     queryFn: async ({ signal }): Promise<WhExcludedUnitRow[]> => {
       const { data, error } = await (supabase as any).rpc("wh_unit_census_report", {
         _org_id: organizationId,
@@ -431,7 +431,7 @@ export function useWhMoveInPage(
   return useQuery({
     ...reportingReadOptions,
     queryKey: reportingKey("wh_move_in_page", organizationId, communityIds, start, end, mode, page, pageSize),
-    enabled: !!organizationId,
+    enabled: reportingEnabled(!!organizationId),
     queryFn: async ({ signal }) => {
       const { data, error } = await (supabase as any).rpc("wh_move_in_page", {
         _org_id: organizationId,
@@ -471,7 +471,7 @@ export function useMetricValidationEvidence(organizationId: string | null, prefi
   return useQuery({
     ...reportingReadOptions,
     queryKey: ["metric_validation_checks", organizationId, prefix],
-    enabled: !!organizationId,
+    enabled: reportingEnabled(!!organizationId),
     queryFn: async ({ signal }): Promise<MetricValidationRecord[]> => {
       const { data, error } = await (supabase as any)
         .from("metric_validation_checks")

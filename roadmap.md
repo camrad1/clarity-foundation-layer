@@ -18,15 +18,16 @@
   - [x] Downstream parity: Flash, Occupancy Intelligence, Sales Intelligence, nightly snapshots, projections, history, CSV/PDF
 
 ## Reporting performance and data reliability (current task)
-- [ ] Prioritize Sales Summary/Trend timeouts: bounded retries, canonical request keys, cancellation, comparison overlap and independent error states.
-- [ ] Stage and test underlying sales query optimizations; activation requires Cam's approval.
-- [ ] Make Overview headline loading lightweight; correct Google source selection and Data Health coverage/error reporting.
-- [ ] Validate November/YTD, portfolio/community parity, request behavior and access; document timings, sync inefficiencies and rollback.
-- [ ] Review before any production database activation or publication (not authorized).
+- [x] Prioritize Sales Summary/Trend timeouts: bounded retries, canonical request keys, cancellation, comparison overlap and independent error states.
+- [x] Stage and test Sales/Trend and Google scope-gate query optimizations; 17 isolated/request tests pass.
+- [x] Correct Google source selection and Data Health error/coverage messages; document remaining live timeouts.
+- [x] Validate simulated timeout behavior and isolated November/YTD portfolio/community parity; document timings, sync inefficiencies and rollback.
+- [ ] Activate staged readers and finish lightweight Overview wiring — blocked on Cam's database approval.
+- [ ] Complete equivalent live-data parity, restricted-user UI and performance acceptance — blocked on approved reader activation; current Google reads still time out.
+- [ ] Publish only after review and explicit approval — not authorized.
 
 ## Not started
 - [ ] Reconcile capacity basis individually for Belmare, The Esther, The Rawlin, Vineyard Henderson
-- [ ] Optimize `wh_sales_summary` / `wh_sales_trend` (statement timeouts on Sales Intelligence)
 
 ## Further integration
 - [x] Read-only Further source layer (communities, visitors, leads, lead details, conversations, WH match evidence)

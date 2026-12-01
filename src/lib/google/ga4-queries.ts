@@ -1,4 +1,4 @@
-import { canonicalCommunityIds, reportingReadOptions } from "@/lib/reporting-query-policy";
+import { canonicalCommunityIds, reportingReadOptions, reportingEnabled } from "@/lib/reporting-query-policy";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -109,10 +109,10 @@ function scope(communityIds: string[] | null | undefined): string[] | null {
 export function useGa4Coverage(organizationId: string | null) {
   return useQuery({
     queryKey: ["ga4_coverage", organizationId],
-    enabled: !!organizationId,
+    enabled: reportingEnabled(!!organizationId),
     staleTime: 5 * 60_000,
-    queryFn: async (): Promise<Ga4CoverageRow[]> => {
-      const { data, error } = await supabase.rpc("ga4_coverage", { _org_id: organizationId! });
+    queryFn: async ({ signal }): Promise<Ga4CoverageRow[]> => {
+      const { data, error } = await supabase.rpc("ga4_coverage", { _org_id: organizationId! }).abortSignal(signal);
       if (error) throw error;
       return (data ?? []) as Ga4CoverageRow[];
     },
@@ -122,10 +122,10 @@ export function useGa4Coverage(organizationId: string | null) {
 export function useGa4Health(organizationId: string | null) {
   return useQuery({
     queryKey: ["ga4_health", organizationId],
-    enabled: !!organizationId,
+    enabled: reportingEnabled(!!organizationId),
     staleTime: 60_000,
-    queryFn: async (): Promise<Ga4Health | null> => {
-      const { data, error } = await supabase.rpc("ga4_health", { _org_id: organizationId! });
+    queryFn: async ({ signal }): Promise<Ga4Health | null> => {
+      const { data, error } = await supabase.rpc("ga4_health", { _org_id: organizationId! }).abortSignal(signal);
       if (error) throw error;
       return ((data ?? [])[0] as Ga4Health | undefined) ?? null;
     },
@@ -145,7 +145,7 @@ export function useGa4Totals(
   return useQuery({
     ...reportingReadOptions,
     queryKey: ["ga4_daily_totals", organizationId, start, end, ids, includePartial],
-    enabled: !!organizationId && !!period,
+    enabled: reportingEnabled(!!organizationId && !!period),
     queryFn: async ({ signal }): Promise<Ga4Totals | null> => {
       if (!organizationId || !start || !end) return null;
       const { data, error } = await supabase.rpc("ga4_daily_totals", {
@@ -170,14 +170,14 @@ export function useGa4Series(
   const ids = scope(communityIds);
   return useQuery({
     queryKey: ["ga4_daily_series", organizationId, period?.start, period?.end, ids],
-    enabled: !!organizationId && !!period,
-    queryFn: async (): Promise<Ga4SeriesPoint[]> => {
+    enabled: reportingEnabled(!!organizationId && !!period),
+    queryFn: async ({ signal }): Promise<Ga4SeriesPoint[]> => {
       const { data, error } = await supabase.rpc("ga4_daily_series", {
         _org_id: organizationId!,
         _start: period!.start,
         _end: period!.end,
         ...(ids ? { _community_ids: ids } : {}),
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return (data ?? []) as Ga4SeriesPoint[];
     },
@@ -192,8 +192,8 @@ export function useGa4Dimension(
 ) {
   return useQuery({
     queryKey: ["ga4_dimension", organizationId, period?.start, period?.end, dimension, limit],
-    enabled: !!organizationId && !!period,
-    queryFn: async (): Promise<Ga4DimensionRow[]> => {
+    enabled: reportingEnabled(!!organizationId && !!period),
+    queryFn: async ({ signal }): Promise<Ga4DimensionRow[]> => {
       const { data, error } = await supabase.rpc("ga4_dimension_report", {
         _org_id: organizationId!,
         _start: period!.start,
@@ -201,7 +201,7 @@ export function useGa4Dimension(
         _dimension: dimension,
         _limit: limit,
         _include_partial: false,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return (data ?? []) as Ga4DimensionRow[];
     },
@@ -217,8 +217,8 @@ export function useGa4LandingPages(
   const ids = scope(communityIds);
   return useQuery({
     queryKey: ["ga4_landing", organizationId, period?.start, period?.end, ids, limit],
-    enabled: !!organizationId && !!period,
-    queryFn: async (): Promise<Ga4LandingRow[]> => {
+    enabled: reportingEnabled(!!organizationId && !!period),
+    queryFn: async ({ signal }): Promise<Ga4LandingRow[]> => {
       const { data, error } = await supabase.rpc("ga4_landing_page_report", {
         _org_id: organizationId!,
         _start: period!.start,
@@ -226,7 +226,7 @@ export function useGa4LandingPages(
         ...(ids ? { _community_ids: ids } : {}),
         _limit: limit,
         _include_partial: false,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return (data ?? []) as Ga4LandingRow[];
     },
@@ -258,15 +258,15 @@ export function useGa4CommunityTraffic(
   const ids = scope(communityIds);
   return useQuery({
     queryKey: ["ga4_community", organizationId, period?.start, period?.end, ids],
-    enabled: !!organizationId && !!period,
-    queryFn: async (): Promise<Ga4CommunityRow[]> => {
+    enabled: reportingEnabled(!!organizationId && !!period),
+    queryFn: async ({ signal }): Promise<Ga4CommunityRow[]> => {
       const { data, error } = await supabase.rpc("ga4_community_report", {
         _org_id: organizationId!,
         _start: period!.start,
         _end: period!.end,
         ...(ids ? { _community_ids: ids } : {}),
         _include_partial: false,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return (data ?? []) as Ga4CommunityRow[];
     },

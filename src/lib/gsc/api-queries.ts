@@ -1,3 +1,4 @@
+import { reportingEnabled } from "@/lib/reporting-query-policy";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,12 +45,12 @@ export type ApiCoverageRow = {
 export function useGscApiCoverage(organizationId: string | null) {
   return useQuery({
     queryKey: ["gsc_api_coverage", organizationId],
-    enabled: !!organizationId,
+    enabled: reportingEnabled(!!organizationId),
     staleTime: 5 * 60_000,
-    queryFn: async (): Promise<ApiCoverageRow[]> => {
+    queryFn: async ({ signal }): Promise<ApiCoverageRow[]> => {
       const { data, error } = await supabase.rpc("gsc_api_coverage", {
         _org_id: organizationId!,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return (data ?? []) as ApiCoverageRow[];
     },
@@ -82,13 +83,13 @@ export function coverageFor(
 function useApiDailyTotals(organizationId: string | null, period: Period | null) {
   return useQuery({
     queryKey: ["gsc_api_daily_totals", organizationId, period?.start, period?.end],
-    enabled: !!organizationId && !!period,
-    queryFn: async () => {
+    enabled: reportingEnabled(!!organizationId && !!period),
+    queryFn: async ({ signal }) => {
       const { data, error } = await supabase.rpc("gsc_api_daily_totals", {
         _org_id: organizationId!,
         _start: period!.start,
         _end: period!.end,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return (data ?? [])[0] ?? null;
     },
@@ -98,13 +99,13 @@ function useApiDailyTotals(organizationId: string | null, period: Period | null)
 function useApiDailySeries(organizationId: string | null, period: Period | null) {
   return useQuery({
     queryKey: ["gsc_api_daily_series", organizationId, period?.start, period?.end],
-    enabled: !!organizationId && !!period,
-    queryFn: async () => {
+    enabled: reportingEnabled(!!organizationId && !!period),
+    queryFn: async ({ signal }) => {
       const { data, error } = await supabase.rpc("gsc_api_daily_series", {
         _org_id: organizationId!,
         _start: period!.start,
         _end: period!.end,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return data ?? [];
     },
@@ -133,8 +134,8 @@ function useApiQueryReport(
       comparison?.end,
       limit,
     ],
-    enabled: !!organizationId && !!period,
-    queryFn: async () => {
+    enabled: reportingEnabled(!!organizationId && !!period),
+    queryFn: async ({ signal }) => {
       const out: unknown[] = [];
       for (let offset = 0; offset < limit; offset += PAGE_SIZE) {
         const { data, error } = await supabase
@@ -149,7 +150,7 @@ function useApiQueryReport(
           })
           .order("impressions", { ascending: false })
           .order("normalized_query", { ascending: true })
-          .range(offset, offset + PAGE_SIZE - 1);
+          .range(offset, offset + PAGE_SIZE - 1).abortSignal(signal);
         if (error) throw error;
         const rows = data ?? [];
         out.push(...rows);
@@ -176,8 +177,8 @@ function useApiPageReport(
       comparison?.end,
       limit,
     ],
-    enabled: !!organizationId && !!period,
-    queryFn: async () => {
+    enabled: reportingEnabled(!!organizationId && !!period),
+    queryFn: async ({ signal }) => {
       const out: unknown[] = [];
       for (let offset = 0; offset < limit; offset += PAGE_SIZE) {
         const { data, error } = await supabase
@@ -192,7 +193,7 @@ function useApiPageReport(
           })
           .order("impressions", { ascending: false })
           .order("normalized_url", { ascending: true })
-          .range(offset, offset + PAGE_SIZE - 1);
+          .range(offset, offset + PAGE_SIZE - 1).abortSignal(signal);
         if (error) throw error;
         const rows = data ?? [];
         out.push(...rows);
@@ -222,15 +223,15 @@ export function useApiQueryPageReport(
       communityId,
       limit,
     ],
-    enabled: !!organizationId && !!period,
-    queryFn: async () => {
+    enabled: reportingEnabled(!!organizationId && !!period),
+    queryFn: async ({ signal }) => {
       const { data, error } = await supabase.rpc("gsc_api_query_page_report", {
         _org_id: organizationId!,
         _start: period!.start,
         _end: period!.end,
         ...(communityId ? { _community_id: communityId } : {}),
         _limit: limit,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return data ?? [];
     },
@@ -244,15 +245,15 @@ function useApiDimensionReport(
 ) {
   return useQuery({
     queryKey: ["gsc_api_dimension_report", organizationId, period?.start, period?.end, dimension],
-    enabled: !!organizationId && !!period,
-    queryFn: async () => {
+    enabled: reportingEnabled(!!organizationId && !!period),
+    queryFn: async ({ signal }) => {
       const { data, error } = await supabase.rpc("gsc_api_dimension_report", {
         _org_id: organizationId!,
         _start: period!.start,
         _end: period!.end,
         _dimension: dimension,
         _limit: 500,
-      });
+      }).abortSignal(signal);
       if (error) throw error;
       return data ?? [];
     },

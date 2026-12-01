@@ -140,7 +140,7 @@ function SalesIntelligence() {
     "daily",
   );
   const trend = useWhSalesTrend(ctx.organizationId, ctx.communityIds, ctx.dateRange.end, 12,
-    !ctx.loading && tab === "funnel" && summary.isSuccess && !priorSummary.isFetching);
+    !ctx.loading && tab === "funnel" && summary.isFetched && !priorSummary.isFetching);
 
   const trendData = useMemo(
     () =>
@@ -198,6 +198,10 @@ function SalesIntelligence() {
                   <Button variant="outline" onClick={() => void summary.refetch()} disabled={summary.isFetching}>Retry sales report</Button>
                 </div>
               ) : <p role="status" className="text-sm text-muted-foreground">Loading sales metrics…</p>}
+              {value === "funnel" && summary.isError ? (
+                trend.isError ? <p role="alert" className="text-sm text-destructive">Sales trend: {reportingErrorMessage(trend.error)}</p>
+                  : <SalesTrendCard data={trendData} loading={trend.isPending} />
+              ) : null}
             </TabsContent>
           ))}
         {/* -------------------------------------------------------- Conversion rates */}

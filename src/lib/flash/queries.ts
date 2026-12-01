@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
  * validated WelcomeHome definitions verbatim.
  */
 
-import { reportingKey, reportingReadOptions } from "@/lib/reporting-query-policy";
+import { reportingKey, reportingReadOptions, reportingEnabled } from "@/lib/reporting-query-policy";
 
 const db = supabase as any;
 
@@ -124,7 +124,7 @@ export function useFlashReport(
   return useQuery({
     ...reportingReadOptions,
     queryKey: reportingKey("wh_flash_report", organizationId, communityIds, start, end, month),
-    enabled: !!organizationId && enabled,
+    enabled: reportingEnabled(!!organizationId && enabled),
     queryFn: async ({ signal }): Promise<FlashReport> => {
       const { data, error } = await db.rpc("wh_flash_report", {
         _org_id: organizationId,
@@ -360,7 +360,7 @@ export type FlashBudgetRow = {
 export function useFlashBudgets(organizationId: string | null) {
   return useQuery({
     queryKey: ["flash_budgets", organizationId],
-    enabled: !!organizationId,
+    enabled: reportingEnabled(!!organizationId),
     queryFn: async (): Promise<FlashBudgetRow[]> => {
       const { data, error } = await db
         .from("flash_occupancy_budgets")
@@ -436,7 +436,7 @@ export function useFlashEntries(
 ) {
   return useQuery({
     queryKey: ["flash_entries", organizationId, communityIds.join(","), start, end],
-    enabled: !!organizationId,
+    enabled: reportingEnabled(!!organizationId),
     queryFn: async (): Promise<FlashEntryRow[]> => {
       let q = db
         .from("flash_manual_entries")
@@ -504,7 +504,7 @@ export function useFlashNotes(
 ) {
   return useQuery({
     queryKey: ["flash_notes", organizationId, communityIds.join(","), reportingMonth],
-    enabled: !!organizationId,
+    enabled: reportingEnabled(!!organizationId),
     queryFn: async (): Promise<Record<string, FlashNoteRow>> => {
       let q = db
         .from("flash_notes")
@@ -572,16 +572,17 @@ export function useFlashReportsByCommunity(
 ) {
   return useQueries({
     queries: communityIds.map((id) => ({
-      queryKey: ["wh_flash_report", organizationId, id, start, end, month],
-      enabled: !!organizationId && enabled,
+      ...reportingReadOptions,
+      queryKey: reportingKey("wh_flash_report", organizationId, [id], start, end, month),
+      enabled: reportingEnabled(!!organizationId && enabled),
       queryFn: async ({ signal }): Promise<FlashReport> => {
         const { data, error } = await db.rpc("wh_flash_report", {
           _org_id: organizationId,
-          _start: start,
-          _end: end,
-          _month: month,
+          _start: start.slice(0, 10),
+          _end: end.slice(0, 10),
+          _month: month.slice(0, 10),
           _community_ids: [id],
-        });
+        }).abortSignal(signal);
         if (error) throw error;
         return data as FlashReport;
       },

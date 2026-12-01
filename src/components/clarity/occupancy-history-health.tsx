@@ -1,8 +1,8 @@
 import { format } from "date-fns";
+import { reportingErrorMessage } from "@/lib/reporting-query-policy";
 import { EmptyState } from "@/components/clarity/empty-state";
 import { DataTable } from "@/components/clarity/data-table";
 import {
-  OCC_HISTORY_CUTOFF,
   useOccHistoryHealth,
   type OccHistoryHealthRow,
 } from "@/lib/occupancy-history/queries";
@@ -21,11 +21,13 @@ export function OccupancyHistoryHealthSection({ organizationId }: { organization
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-sm font-semibold text-foreground">Official occupancy history coverage</h2>
         <span className="rounded-full border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-          Imported before {OCC_HISTORY_CUTOFF}
+          Official imported daily records
         </span>
       </div>
       {q.isLoading ? (
         <div className="panel h-32 animate-pulse" />
+      ) : q.isError ? (
+        <p role="alert" className="text-sm text-destructive">{reportingErrorMessage(q.error)}</p>
       ) : rows.length === 0 ? (
         <EmptyState
           title="No official occupancy history imported"
@@ -73,7 +75,7 @@ export function OccupancyHistoryHealthSection({ organizationId }: { organization
         />
       )}
       <p className="text-xs text-muted-foreground">
-        Nightly snapshots always take precedence over imported history for the same date. Flagged rows keep the
+        Official imported daily history takes precedence over legacy version 1.0/2.0 snapshots for the same date; version 3.0 snapshots are never overridden. Flagged rows keep the
         source values exactly as supplied and are never corrected automatically.
       </p>
     </section>
