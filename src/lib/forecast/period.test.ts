@@ -15,6 +15,6 @@ describe("forecast meeting dates", () => {
     assert.equal(forecastDatesForMonth("2026-11-01")[0], "2026-11-02");
   });
   it("prefers saved adjustments, sorted", () => {
-    expect(resolveForecastDates("2026-12-01", ["2026-12-10", "2026-12-02"]), ["2026-12-02", "2026-12-10"]);
+    assert.deepEqual(resolveForecastDates("2026-12-01", ["2026-12-10", "2026-12-02"]), ["2026-12-02", "2026-12-10"]);
   });
 });
