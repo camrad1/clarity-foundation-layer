@@ -240,7 +240,7 @@ function CommunityTrends() {
       <PageHeader
         eyebrow="Portfolio performance"
         title="Community Trends"
-        description="Compare sales, occupancy and digital engagement trends across every community in one view. Occupancy through Nov 30, 2026 comes from official WelcomeHome daily occupancy imports; from Dec 1, 2026 it uses the weighted method (metric version 3.0). Earlier periods were not recalculated under version 3.0."
+        description="Compare sales, occupancy and digital engagement trends across every community in one view. Occupancy through Nov 30, 2026 comes from official WelcomeHome daily occupancy imports (Sep 2–Nov 30, 2026 from the November 2026 official import; Sep 1, 2026 and earlier from previously loaded official imports); from Dec 1, 2026 it uses the weighted method (metric version 3.0). Earlier periods were not recalculated under version 3.0."
       />
 
       <div className="sticky top-16 z-10 -mx-2 space-y-3 rounded-lg border border-border bg-background/95 px-4 py-3 backdrop-blur">

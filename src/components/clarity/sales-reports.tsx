@@ -224,7 +224,7 @@ export function OccupancyHistoryTab({ organizationId, communityIds, start, end }
       ["Beginning occupancy %", ...rows.map((r) => (r.beginning_pct == null ? "" : pct1(r.beginning_pct)))],
       ["Ending occupancy %", ...rows.map((r) => (r.ending_pct == null ? "" : pct1(r.ending_pct)))],
       [],
-      ["Methodology note: occupancy through Nov 30, 2026 comes from official WelcomeHome daily occupancy imports; occupancy from Dec 1, 2026 uses the weighted method (metric version 3.0). Earlier months were not recalculated under version 3.0."],
+      ["Methodology note: occupancy through Nov 30, 2026 comes from official WelcomeHome daily occupancy imports (Sep 2–Nov 30, 2026 from the November 2026 official import; Sep 1, 2026 and earlier from previously loaded official imports); occupancy from Dec 1, 2026 uses the weighted method (metric version 3.0). Earlier months were not recalculated under version 3.0."],
     ]);
 
   return (
@@ -234,7 +234,7 @@ export function OccupancyHistoryTab({ organizationId, communityIds, start, end }
       note={
         hasHistory ? (
           <>
-            Occupancy through Nov 30, 2026 comes from official WelcomeHome daily occupancy imports; from
+            Occupancy through Nov 30, 2026 comes from official WelcomeHome daily occupancy imports (Sep 2–Nov 30, 2026 from the November 2026 official import; Sep 1, 2026 and earlier from previously loaded official imports); from
             Dec 1, 2026 it comes from nightly snapshots using the weighted method (metric version 3.0).
             Beginning is the first stored day of the month and ending is the last — daily values are never
             averaged, and periods with no stored record show —. Earlier months were not recalculated under

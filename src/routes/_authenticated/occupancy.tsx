@@ -420,7 +420,7 @@ function OccupancyHistory({
       ) : points.length === 0 ? (
         <EmptyState
           title="No occupancy history for this period"
-          description="Historical occupancy through Nov 30, 2026 comes from official WelcomeHome daily occupancy imports; from Dec 1, 2026 it comes from immutable nightly snapshots using the weighted method (metric version 3.0). Gaps are never interpolated or reconstructed from today's data."
+          description="Historical occupancy through Nov 30, 2026 comes from official WelcomeHome daily occupancy imports (Sep 2–Nov 30, 2026 from the November 2026 official import; Sep 1, 2026 and earlier from previously loaded official imports); from Dec 1, 2026 it comes from immutable nightly snapshots using the weighted method (metric version 3.0). Gaps are never interpolated or reconstructed from today's data."
         />
       ) : (
         <ChartCard
@@ -442,7 +442,7 @@ function OccupancyHistory({
       )}
       {points.length > 0 && (
         <p className="text-xs text-muted-foreground">
-          Source change: points through Nov 30, 2026 come from official WelcomeHome daily occupancy imports;
+          Source change: points through Nov 30, 2026 come from official WelcomeHome daily occupancy imports (Sep 2–Nov 30, 2026 from the November 2026 official import; Sep 1, 2026 and earlier from previously loaded official imports);
           points from Dec 1, 2026 and current occupancy use the weighted method (metric version 3.0). Earlier
           points were not recalculated under version 3.0, so a step at that boundary reflects the source
           change, not resident movement.

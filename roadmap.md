@@ -52,3 +52,5 @@
   - [x] Methodology notes updated (Flash, Occupancy, Sales, Community Trends, CSVs).
 - [ ] Decide whether to correct Sep 1 and the Dec 2025–Aug 2026 month-end differences (46 of 108) in older official history.
 - [ ] Verify the first naturally generated v3.0 daily snapshots (Dec 1 overnight run).
+
+- Sep 1, 2026 care-type rows (new import) differ by 1 space from preserved Sep 1 community rows at Middlefield Oaks, Sonnet Hill and The Woodlake; awaiting Cam decision after his Sep 1 reconciliation.
