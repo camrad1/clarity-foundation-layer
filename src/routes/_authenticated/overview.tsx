@@ -14,7 +14,7 @@ import {
   type CommunityOccupancy,
 } from "@/lib/wh/occupancy";
 import { useOccupancyTrend, useSnapshotHealth } from "@/lib/wh/snapshots";
-import { useWhSalesSummary } from "@/lib/wh/summary";
+import { useWhSalesHeadlines } from "@/lib/wh/summary";
 import { useFlashReport, useFlashReportsByCommunity } from "@/lib/flash/queries";
 import { currentFlashWeek, monthStart, formatMonth, todayISO } from "@/lib/flash/period";
 import {
@@ -213,8 +213,8 @@ function Overview() {
     month,
     !!occupancy.data,
   );
-  const sales = useWhSalesSummary(ctx.organizationId, ctx.communityIds, start, end, !ctx.loading);
-  const priorSales = useWhSalesSummary(
+  const sales = useWhSalesHeadlines(ctx.organizationId, ctx.communityIds, start, end, !ctx.loading);
+  const priorSales = useWhSalesHeadlines(
     ctx.organizationId,
     ctx.communityIds,
     comparisonRange?.start ?? start,

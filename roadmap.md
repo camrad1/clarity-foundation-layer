@@ -23,7 +23,9 @@
 - [x] Correct Google source selection and Data Health error/coverage messages; document remaining live timeouts.
 - [x] Validate simulated timeout behavior and isolated November/YTD portfolio/community parity; document timings, sync inefficiencies and rollback.
 - [ ] Activate staged readers and finish lightweight Overview wiring — blocked on Cam's database approval.
-- [ ] Complete equivalent live-data parity, restricted-user UI and performance acceptance — blocked on approved reader activation; current Google reads still time out.
+- [x] Approved readers activated; Overview uses lightweight headlines (live: headlines 2.4s, trend 2.8s, GA4 0.1s).
+- [ ] Search Console coverage still ~10s (over 8s limit); full Sales summary ~16s — need Cam decision on next optimization.
+- [ ] Publish — awaiting Cam approval.
 - [ ] Publish only after review and explicit approval — not authorized.
 
 ## Not started

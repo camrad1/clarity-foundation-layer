@@ -61,3 +61,16 @@ Before activation, recapture live definitions and verify they still match the `*
 1. Cam's approval to activate staged SQL and finish lightweight Overview wiring.
 2. Equivalent live-data parity, scope QA and before/after measurements after activation; the targets are not guaranteed by the fixture tests.
 3. Review and explicit approval before publishing.
+## Activation — 2026-12-01 (approved by Cam; not published)
+
+Live definitions of the four replaced functions were rechecked against `*-before.sql` (Sales identical; GA4/GSC differ only in header formatting) and the approved candidates were applied with `wh_sales_headlines`. Overview now uses the headline reader. Live timings, administrator scope, real data:
+
+| Read | Before | After | Values |
+|---|---|---|---|
+| Sales headlines, Nov 2026 (Overview) | used full summary ~15.8s avg | 2.4s (YTD 0.1s warm) | 356 inquiries, 142 tours, 32 re-tours, 27 deposits, 46 move-ins, 36 move-outs — identical to full summary |
+| Sales summary, Nov 2026 (Sales page) | 15.8s avg / 55s failures | 15.9s | unchanged values |
+| Sales trend, 12 months | HTTP 500 at 8.3s | 2.8s | Nov row matches summary |
+| GA4 totals, Jan–Nov 2026 | ~8.1s timeout | 0.11s | 148,078 sessions (matches audit) |
+| Search Console coverage | ~8.1s timeout | ~10s, still over the 8s browser limit | counts ~3.1M fact rows |
+
+Remaining (not fixed, needs a separate decision): full Sales summary cost is dominated by current occupancy and full-prospect work; Search Console coverage counts every fact row although the app only needs first/last dates and "any rows".

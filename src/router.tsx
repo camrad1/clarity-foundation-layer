@@ -17,7 +17,7 @@ export const getRouter = () => {
     },
   });
 
-  for (const name of ["wh_sales_summary", "wh_sales_trend", "wh_current_occupancy", "wh_flash_report", "ga4_daily_totals", "ga4_daily_series", "ga4_health", "ga4_coverage", "gsc_api_coverage", "gsc_api_daily_totals", "gsc_daily_totals"]) {
+  for (const name of ["wh_sales_summary", "wh_sales_headlines", "wh_sales_trend", "wh_current_occupancy", "wh_flash_report", "ga4_daily_totals", "ga4_daily_series", "ga4_health", "ga4_coverage", "gsc_api_coverage", "gsc_api_daily_totals", "gsc_daily_totals"]) {
     queryClient.setQueryDefaults([name], reportingReadOptions);
   }
 

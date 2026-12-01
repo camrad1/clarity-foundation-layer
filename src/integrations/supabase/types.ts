@@ -7115,6 +7115,15 @@ export type Database = {
         }
         Returns: Json
       }
+      wh_sales_headlines: {
+        Args: {
+          _community_ids?: string[]
+          _end: string
+          _org_id: string
+          _start: string
+        }
+        Returns: Json
+      }
       wh_sales_summary: {
         Args: {
           _community_ids?: string[]

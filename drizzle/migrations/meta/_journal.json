@@ -50,6 +50,13 @@
       "when": 1796082781873,
       "tag": "0006_official_history_precedence",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796149083768,
+      "tag": "0007_reporting_performance_readers",
+      "breakpoints": true
     }
   ]
 }

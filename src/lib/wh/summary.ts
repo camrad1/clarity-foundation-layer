@@ -131,6 +131,44 @@ export function useWhSalesSummary(
   });
 }
 
+export type WhSalesHeadlines = {
+  mappings: { tour: boolean };
+  inquiries: number;
+  tours: number;
+  reTours: number;
+  deposits: number;
+  moveIns: number;
+  moveOuts: number;
+};
+
+/**
+ * Lightweight headline counts (same definitions as wh_sales_summary) for the
+ * Overview. Skips occupancy, cohort, counselor and reconciliation payloads.
+ */
+export function useWhSalesHeadlines(
+  organizationId: string | null,
+  communityIds: string[],
+  start: string,
+  end: string,
+  enabled = true,
+) {
+  return useQuery({
+    ...reportingReadOptions,
+    queryKey: reportingKey("wh_sales_headlines", organizationId, communityIds, start, end),
+    enabled: reportingEnabled(!!organizationId && enabled),
+    queryFn: async ({ signal }): Promise<WhSalesHeadlines> => {
+      const { data, error } = await supabase.rpc("wh_sales_headlines", {
+        _org_id: organizationId!,
+        _start: start.slice(0, 10),
+        _end: end.slice(0, 10),
+        ...(communityIds.length ? { _community_ids: communityIds } : {}),
+      }).abortSignal(signal);
+      if (error) throw error;
+      return data as unknown as WhSalesHeadlines;
+    },
+  });
+}
+
 export type WhTrendRow = {
   month: string;
   inquiries: number;
