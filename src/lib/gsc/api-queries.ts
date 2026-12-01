@@ -39,16 +39,19 @@ export type ApiCoverageRow = {
   grain: string;
   first_date: string | null;
   last_date: string | null;
-  row_count: number;
+  /** Distinct dates with stored rows (rows are not counted). */
+  day_count: number;
+  /** Days between first and last date with no stored rows. */
+  missing_dates: string[] | null;
 };
 
 export function useGscApiCoverage(organizationId: string | null) {
   return useQuery({
-    queryKey: ["gsc_api_coverage", organizationId],
+    queryKey: ["gsc_api_coverage_dates", organizationId],
     enabled: reportingEnabled(!!organizationId),
     staleTime: 5 * 60_000,
     queryFn: async ({ signal }): Promise<ApiCoverageRow[]> => {
-      const { data, error } = await supabase.rpc("gsc_api_coverage", {
+      const { data, error } = await supabase.rpc("gsc_api_coverage_dates", {
         _org_id: organizationId!,
       }).abortSignal(signal);
       if (error) throw error;
@@ -62,6 +65,8 @@ export type ApiCoverage = {
   extent: "full" | "partial" | "none";
   first: string | null;
   last: string | null;
+  /** API-gap dates inside the requested period. */
+  missing: string[];
 };
 
 export function coverageFor(
@@ -70,12 +75,14 @@ export function coverageFor(
   period: Period,
 ): ApiCoverage {
   const row = (rows ?? []).find((r) => r.grain === grain);
-  if (!row?.first_date || !row.last_date || !row.row_count)
-    return { extent: "none", first: null, last: null };
+  if (!row?.first_date || !row.last_date || !row.day_count)
+    return { extent: "none", first: null, last: null, missing: [] };
   const overlaps = row.first_date <= period.end && row.last_date >= period.start;
-  if (!overlaps) return { extent: "none", first: row.first_date, last: row.last_date };
-  const full = row.first_date <= period.start && row.last_date >= period.end;
-  return { extent: full ? "full" : "partial", first: row.first_date, last: row.last_date };
+  if (!overlaps) return { extent: "none", first: row.first_date, last: row.last_date, missing: [] };
+  // Gaps between first and last date are real: never assume continuity.
+  const missing = (row.missing_dates ?? []).filter((d) => d >= period.start && d <= period.end);
+  const full = row.first_date <= period.start && row.last_date >= period.end && missing.length === 0;
+  return { extent: full ? "full" : "partial", first: row.first_date, last: row.last_date, missing };
 }
 
 /* ---------------------------------------------------------------- raw API */
@@ -274,7 +281,7 @@ export function useSearchDailyTotals(organizationId: string | null, period: Peri
   const cov = useGscApiCoverage(organizationId);
   const coverage = period
     ? coverageFor(cov.data, "date", period)
-    : { extent: "none" as const, first: null, last: null };
+    : { extent: "none" as const, first: null, last: null, missing: [] as string[] };
   const useApi = coverage.extent !== "none";
   const api = useApiDailyTotals(organizationId, useApi ? period : null);
   const manual = useDailyTotals(organizationId, !cov.isSuccess || useApi ? null : period);
@@ -303,7 +310,7 @@ export function useSearchDailySeries(organizationId: string | null, period: Peri
   const cov = useGscApiCoverage(organizationId);
   const coverage = period
     ? coverageFor(cov.data, "date", period)
-    : { extent: "none" as const, first: null, last: null };
+    : { extent: "none" as const, first: null, last: null, missing: [] as string[] };
   const useApi = coverage.extent !== "none";
   const api = useApiDailySeries(organizationId, useApi ? period : null);
   const manual = useDailySeries(organizationId, useApi ? null : period);

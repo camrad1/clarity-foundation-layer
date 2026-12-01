@@ -20,3 +20,6 @@
 - Historical occupancy readers (wh_snapshot_asof, wh_occupancy_history_daily[_v3]) prefer official_daily_backfill rows over v1/v2 snapshots for the same community/date; v3.0 snapshots are never overridden. Why: validated official WelcomeHome imports are the source of truth for history before the v3 method.
 - Reporting query hooks share canonical scope/date keys, consume Query abort signals and disable automatic retries for expensive reads, including re-enabling errored queries; this prevents duplicate, obsolete or tab-return requests from amplifying database timeouts while allowing explicit retry.
 - Stage reporting SQL outside migration directories until approved; shared preview/production storage makes an applied migration immediately live.
+
+- Search Console reporting coverage uses gsc_api_coverage_dates (first/last/missing dates, no row counts); a period is full only with no missing days. Why: exact counts over ~3M rows exceeded the browser timeout and first..last does not prove continuity.
+- Sales Intelligence reads wh_sales_summary_lite plus the shared wh_current_occupancy result. Why: avoids recalculating occupancy per sales request; metric definitions stay those of wh_sales_summary.

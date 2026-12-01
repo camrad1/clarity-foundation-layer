@@ -6242,6 +6242,16 @@ export type Database = {
           row_count: number
         }[]
       }
+      gsc_api_coverage_dates: {
+        Args: { _org_id: string }
+        Returns: {
+          day_count: number
+          first_date: string
+          grain: string
+          last_date: string
+          missing_dates: string[]
+        }[]
+      }
       gsc_api_daily_series: {
         Args: { _end: string; _org_id: string; _start: string }
         Returns: {
@@ -7125,6 +7135,15 @@ export type Database = {
         Returns: Json
       }
       wh_sales_summary: {
+        Args: {
+          _community_ids?: string[]
+          _end: string
+          _org_id: string
+          _start: string
+        }
+        Returns: Json
+      }
+      wh_sales_summary_lite: {
         Args: {
           _community_ids?: string[]
           _end: string

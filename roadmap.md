@@ -64,3 +64,5 @@
 - [ ] Verify the first naturally generated v3.0 daily snapshots (Dec 1 overnight run).
 
 - Sep 1, 2026 care-type rows (new import) differ by 1 space from preserved Sep 1 community rows at Middlefield Oaks, Sonnet Hill and The Woodlake; awaiting Cam decision after his Sep 1 reconciliation.
+- [x] Reporting performance: GSC coverage without row counts, Sales lite summary + shared occupancy, activity covering index (Dec 1). See .lovable/reviews/reporting-performance/report.md
+- [ ] Publish reporting performance changes — awaiting Cam's approval.

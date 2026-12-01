@@ -1,3 +1,4 @@
+import type { CurrentOccupancy } from "./occupancy";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { CandidateValue } from "./metrics";
@@ -129,6 +130,57 @@ export function useWhSalesSummary(
       return data as WhSalesSummary;
     },
   });
+}
+
+/**
+ * Same as wh_sales_summary (identical metric definitions, cohort history and
+ * scope rules) but without the embedded current-occupancy calculation; only
+ * occupancy.pendingMoveIns is returned. Pair with useCurrentOccupancy.
+ */
+export function useWhSalesSummaryLite(
+  organizationId: string | null,
+  communityIds: string[],
+  start: string,
+  end: string,
+  enabled = true,
+) {
+  return useQuery({
+    ...reportingReadOptions,
+    queryKey: reportingKey("wh_sales_summary_lite", organizationId, communityIds, start, end),
+    enabled: reportingEnabled(!!organizationId && enabled),
+    queryFn: async ({ signal }): Promise<WhSalesSummary> => {
+      const { data, error } = await supabase.rpc("wh_sales_summary_lite", {
+        _org_id: organizationId!,
+        _start: start.slice(0, 10),
+        _end: end.slice(0, 10),
+        ...(communityIds.length ? { _community_ids: communityIds } : {}),
+      }).abortSignal(signal);
+      if (error) throw error;
+      return data as unknown as WhSalesSummary;
+    },
+  });
+}
+
+/** Maps wh_current_occupancy totals to the summary's occupancy shape. */
+export function occupancyFromCurrent(
+  current: CurrentOccupancy | undefined,
+  pendingMoveIns: number | undefined,
+): WhSalesSummary["occupancy"] | null {
+  if (!current) return null;
+  const t = current.totals;
+  return {
+    ...(t as unknown as WhSalesSummary["occupancy"]),
+    totalUnits: t.totalUnitRecords,
+    censusUnits: t.censusUnits,
+    occupiedUnitsCandidate: t.occupiedUnits,
+    noticeCount: t.noticeUnits,
+    offCensusUnits: t.offCensusUnits,
+    pseudoUnits: t.pseudoUnits,
+    inactiveUnits: t.inactiveUnits,
+    excludedUnits: t.excludedUnits,
+    // Summary definition (contract move-in dates after today), not the occupancy reader's.
+    pendingMoveIns: pendingMoveIns ?? 0,
+  };
 }
 
 export type WhSalesHeadlines = {

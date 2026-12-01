@@ -74,3 +74,25 @@ Live definitions of the four replaced functions were rechecked against `*-before
 | Search Console coverage | ~8.1s timeout | ~10s, still over the 8s browser limit | counts ~3.1M fact rows |
 
 Remaining (not fixed, needs a separate decision): full Sales summary cost is dominated by current occupancy and full-prospect work; Search Console coverage counts every fact row although the app only needs first/last dates and "any rows".
+
+## Remaining bottlenecks — 2026-12-01 (approved by Cam; not published)
+
+Changes (shared database, migrations 0008–0012; no existing function, metric, schedule or data changed):
+- `gsc_api_coverage_dates`: per-grain first/last date via index probes, plus `day_count` and explicit `missing_dates` (index skip-scan, no row counting). Reporting and Data Health now use it; coverage inside a period is "full" only with no missing days. Old `gsc_api_coverage` left in place, unused by the app.
+- `wh_sales_summary_lite`: generated from the live `wh_sales_summary` with only the embedded occupancy call removed (keeps `pendingMoveIns`). Sales page pairs it with the shared, cached `wh_current_occupancy`, which loads independently.
+- Covering partial index `ix_wh_activities_scope_period_cover2` (+ `ix_wh_activities_prospect_tour_cover`): period activity scan was reading ~32k heap pages (16s of 19s for Sep–Nov). VACUUM/ANALYZE run.
+
+Timings (administrator, live data, database-side):
+| Read | Before | After |
+|---|---|---|
+| GSC coverage | ~10s | 0.13s |
+| Sales report, Nov, portfolio | full 7.9–8.8s | 0.7s (lite) |
+| Sales report, YTD, portfolio | full >50s / timeouts | 2.3s lite (full now 8.7s) |
+| Sales report, Nov / YTD, Belmare | full 0.9s | 0.07–0.08s |
+| Headlines Nov / YTD portfolio | — | 0.11s / 1.2s |
+| Current occupancy portfolio / Belmare | 7.2s / 0.8s | unchanged (shared, independent) |
+
+Browser (signed in, portfolio): Overview Nov settled 8.3s (only current occupancy is slow), YTD 1.3s; Sales metrics visible Nov 3.9s / YTD 5.0s.
+Parity: lite = full summary (all keys except occupancy) for Nov/YTD, portfolio and Belmare; headlines = full; occupancy 896/1,014, notice 6, pending 16 identical (Belmare 104/120). Overview Nov: 356/142/32/27, GSC 4,059 clicks / 332,046 impressions, GA4 15,115 sessions; YTD GA4 148,078.
+Restricted (2-community test user, rolled back): lite/headlines 48 inquiries, outside community → 0, occupancy only its 2 communities, other org GSC → 0 rows. Inactive user is refused.
+Remaining: portfolio current occupancy ~7s (cold); Journey still uses full summary.

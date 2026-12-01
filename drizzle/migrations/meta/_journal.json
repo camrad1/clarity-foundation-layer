@@ -57,6 +57,41 @@
       "when": 1796149083768,
       "tag": "0007_reporting_performance_readers",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796149887375,
+      "tag": "0008_gsc_api_coverage_dates",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796149990979,
+      "tag": "0009_wh_sales_summary_lite",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796150612317,
+      "tag": "0010_wh_activities_period_covering_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796150745945,
+      "tag": "0011_wh_activities_scope_covering_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796150824592,
+      "tag": "0012_wh_activities_scope_cover_v2",
+      "breakpoints": true
     }
   ]
 }

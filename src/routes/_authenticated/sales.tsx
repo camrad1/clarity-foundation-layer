@@ -49,7 +49,8 @@ import {
   useWhSalesTrend,
   useWhTourPage,
   useWhProspectPage,
-  useWhSalesSummary,
+  useWhSalesSummaryLite,
+  occupancyFromCurrent,
   useWhUnitCensusReport,
   withheld,
   UNIT_EXCLUSION_LABELS,
@@ -58,7 +59,7 @@ import {
 } from "@/lib/wh/summary";
 
 import { resolveLabel, useWhContext, useWhLabelMaps } from "@/lib/wh/use-wh";
-import { effectiveBudget } from "@/lib/wh/occupancy";
+import { effectiveBudget, useCurrentOccupancy } from "@/lib/wh/occupancy";
 import { useFlashBudgets } from "@/lib/flash/queries";
 import { useOccupancyTrend } from "@/lib/wh/snapshots";
 
@@ -115,7 +116,9 @@ function SalesIntelligence() {
   const budgets = useFlashBudgets(ctx.organizationId);
   const [tab, setTab] = useState("funnel");
   const needsSummary = ["funnel", "pipeline", "counselors", "sources", "occupancy"].includes(tab);
-  const summary = useWhSalesSummary(
+  // Sales metrics without occupancy; current occupancy comes from the shared
+  // (cached, scope-identical) wh_current_occupancy read and loads independently.
+  const summary = useWhSalesSummaryLite(
     ctx.organizationId,
     ctx.communityIds,
     ctx.dateRange.start,
@@ -127,7 +130,11 @@ function SalesIntelligence() {
   const comparisonLabel = ctx.comparisonRange
     ? comparisonSuffix(ctx.comparisonMode)
     : "vs prior equal-length period";
-  const priorSummary = useWhSalesSummary(ctx.organizationId, ctx.communityIds, prior.start, prior.end,
+  const currentOcc = useCurrentOccupancy(
+    !ctx.loading && ["funnel", "occupancy"].includes(tab) ? ctx.organizationId : null,
+    ctx.communityIds,
+  );
+  const priorSummary = useWhSalesSummaryLite(ctx.organizationId, ctx.communityIds, prior.start, prior.end,
     !ctx.loading && summary.isSuccess && ["funnel", "sources"].includes(tab));
   // Occupancy comparison comes from the canonical historical resolver
   // (nightly snapshot first, official imported daily history next). Disabled
@@ -268,6 +275,7 @@ function SalesIntelligence() {
   }
 
   const s = summary.data;
+  const occ = occupancyFromCurrent(currentOcc.data, s?.occupancy?.pendingMoveIns);
   const budgetRows = budgets.data ?? [];
 
   if (!s || s.exclusions.total === 0) {
@@ -315,9 +323,9 @@ function SalesIntelligence() {
     return null;
   })();
 
-  const occRaw = ratio(s.occupancy.occupiedUnitsCandidate, s.occupancy.censusUnits);
-  const occDisplay = s.occupancy.censusUnits
-    ? `${Math.round((s.occupancy.occupiedUnitsCandidate / s.occupancy.censusUnits) * 100)}%`
+  const occRaw = occ ? ratio(occ.occupiedUnitsCandidate, occ.censusUnits) : null;
+  const occDisplay = occ?.censusUnits
+    ? `${Math.round((occ.occupiedUnitsCandidate / occ.censusUnits) * 100)}%`
     : "—";
 
   // Budgeted occupied units in force today, summed over the communities in scope.
@@ -356,7 +364,8 @@ function SalesIntelligence() {
         {/* ---------------------------------------------------------------- Funnel */}
         <TabsContent value="funnel" className="space-y-8 pt-6">
           <ExecutiveSummaryStrip
-            occupancy={s.occupancy}
+            occupancy={occ}
+            occupancyError={currentOcc.isError ? reportingErrorMessage(currentOcc.error) : null}
             budgetUnits={budgetUnits}
             moveIns={s.moveIns}
             moveOuts={s.moveOuts}
@@ -741,6 +750,19 @@ function SalesIntelligence() {
 
         {/* ------------------------------------------------------ Current occupancy */}
         <TabsContent value="occupancy" className="space-y-6 pt-6">
+          {!occ ? (
+            <section className="panel space-y-3 p-6">
+              <h2 className="text-sm font-semibold">Current occupancy</h2>
+              {currentOcc.isError ? (
+                <div className="space-y-2">
+                  <p className="text-sm text-destructive">{reportingErrorMessage(currentOcc.error)}</p>
+                  <Button variant="outline" onClick={() => void currentOcc.refetch()} disabled={currentOcc.isFetching}>Retry occupancy</Button>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">Loading current occupancy…</p>
+              )}
+            </section>
+          ) : (<>
           <section className="panel space-y-5 p-6">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-semibold">Current occupancy</h2>
@@ -749,18 +771,18 @@ function SalesIntelligence() {
               </span>
             </div>
             <ProgressGauge
-              value={s.occupancy.occupiedUnitsCandidate}
-              total={s.occupancy.censusUnits}
+              value={occ.occupiedUnitsCandidate}
+              total={occ.censusUnits}
               display={occDisplay}
               caption={`${pct(occRaw)} raw · ${occDisplay} WelcomeHome-equivalent rounded display. The denominator counts census-eligible residential units only; non-residential pseudo-units such as WAITLIST are excluded by a configurable rule, never by a community-specific override.`}
             />
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              <Stat label="Census-eligible units" value={s.occupancy.censusUnits} />
-              <Stat label="Occupied (current)" value={s.occupancy.occupiedUnitsCandidate} />
-              <Stat label="On notice" value={s.occupancy.noticeCount} />
-              <Stat label="Pending move-ins" value={s.occupancy.pendingMoveIns} />
-              <Stat label="Explicit off-census units" value={s.occupancy.offCensusUnits} />
-              <Stat label="Pseudo/non-residential units" value={s.occupancy.pseudoUnits} />
+              <Stat label="Census-eligible units" value={occ.censusUnits} />
+              <Stat label="Occupied (current)" value={occ.occupiedUnitsCandidate} />
+              <Stat label="On notice" value={occ.noticeCount} />
+              <Stat label="Pending move-ins" value={occ.pendingMoveIns} />
+              <Stat label="Explicit off-census units" value={occ.offCensusUnits} />
+              <Stat label="Pseudo/non-residential units" value={occ.pseudoUnits} />
             </div>
             <p className="rounded-md border border-warning/40 bg-warning/5 px-3 py-2 text-xs text-muted-foreground">
               Not affected by historical date selection. Historical occupancy requires WelcomeHome
@@ -773,10 +795,11 @@ function SalesIntelligence() {
             <AccordionItem value="units">
               <AccordionTrigger className="text-sm">Excluded unit records</AccordionTrigger>
               <AccordionContent>
-                <UnitCensusDiagnostic totalUnits={s.occupancy.totalUnits} inactive={s.occupancy.inactiveUnits} />
+                <UnitCensusDiagnostic totalUnits={occ.totalUnits} inactive={occ.inactiveUnits} />
               </AccordionContent>
             </AccordionItem>
           </Accordion>
+          </>)}
         </TabsContent>
 
         {/* -------------------------------------------- Standard reports */}
@@ -919,8 +942,11 @@ function ExecutiveSummaryStrip({
   tours,
   periodLabel,
   occupancyComparison,
+  occupancyError,
 }: {
-  occupancy: WhSalesSummary["occupancy"];
+  /** null while the shared current-occupancy read is loading or failed. */
+  occupancy: WhSalesSummary["occupancy"] | null;
+  occupancyError?: string | null;
   budgetUnits: number | null;
   moveIns: number;
   moveOuts: number;
@@ -929,8 +955,11 @@ function ExecutiveSummaryStrip({
   /** Historical occupancy % for the comparison window, from the canonical resolver. */
   occupancyComparison?: { pct: number | null; label: string } | null;
 }) {
-  const { censusUnits, occupiedUnitsCandidate, noticeCount, pendingMoveIns } = occupancy;
-  const actualPct = censusUnits ? (occupiedUnitsCandidate / censusUnits) * 100 : null;
+  const censusUnits = occupancy?.censusUnits ?? 0;
+  const occupiedUnitsCandidate = occupancy?.occupiedUnitsCandidate ?? 0;
+  const noticeCount = occupancy?.noticeCount ?? 0;
+  const pendingMoveIns = occupancy?.pendingMoveIns ?? 0;
+  const actualPct = occupancy && censusUnits ? (occupiedUnitsCandidate / censusUnits) * 100 : null;
   const display = actualPct == null ? "—" : `${Math.round(actualPct)}%`;
 
   // Canonical budget model (matches resolveBudget): budgeted occupied units
@@ -938,7 +967,7 @@ function ExecutiveSummaryStrip({
   // denominator. No budget is ever fabricated.
   const budgetPct = budgetUnits != null && censusUnits ? (budgetUnits / censusUnits) * 100 : null;
   const variancePts = actualPct != null && budgetPct != null ? actualPct - budgetPct : null;
-  const varianceUnits = budgetUnits != null ? occupiedUnitsCandidate - budgetUnits : null;
+  const varianceUnits = occupancy && budgetUnits != null ? occupiedUnitsCandidate - budgetUnits : null;
 
   const varianceTone =
     variancePts == null || variancePts === 0
@@ -1066,15 +1095,20 @@ function ExecutiveSummaryStrip({
           <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
             On notice
           </dt>
-          <dd className="font-medium">{noticeCount.toLocaleString()}</dd>
+          <dd className="font-medium">{occupancy ? noticeCount.toLocaleString() : "—"}</dd>
         </div>
         <div>
           <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
             Pending move-ins
           </dt>
-          <dd className="font-medium">{pendingMoveIns.toLocaleString()}</dd>
+          <dd className="font-medium">{occupancy ? pendingMoveIns.toLocaleString() : "—"}</dd>
         </div>
       </dl>
+      {!occupancy ? (
+        <p className={cn("px-5 pb-2 text-xs", occupancyError ? "text-destructive" : "text-muted-foreground")}>
+          {occupancyError ? `Current occupancy unavailable: ${occupancyError}` : "Loading current occupancy…"}
+        </p>
+      ) : null}
 
       <p className="border-t border-(--clarity-border) bg-(--color-surface) px-5 pb-4 text-[11px] text-muted-foreground">
         Occupancy is current state and not affected by the selected date range; historical occupancy

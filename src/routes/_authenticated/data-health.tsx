@@ -61,7 +61,7 @@ function DataHealth() {
     .filter(Boolean)
     .sort()
     .at(-1) as string | undefined;
-  const apiTotalRows = apiRows.reduce((n, r) => n + Number(r.row_count ?? 0), 0);
+  const apiMissingDays = apiRows.reduce((n, r) => n + (r.missing_dates?.length ?? 0), 0);
   const activeGrainRows = coverage.data ?? [];
 
   /** Per-grain coverage — grains are never merged into one implied range. */
@@ -222,8 +222,8 @@ function DataHealth() {
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">API rows stored</dt>
-                <dd className="text-foreground">{apiTotalRows.toLocaleString()}</dd>
+                <dt className="text-xs text-muted-foreground">Missing API days (all grains)</dt>
+                <dd className="text-foreground">{apiMissingDays.toLocaleString()}</dd>
               </div>
             </dl>
             <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-2 lg:grid-cols-4">
@@ -237,7 +237,10 @@ function DataHealth() {
                     –{" "}
                     {r.last_date ? format(new Date(`${r.last_date}T00:00:00`), "MMM d, yyyy") : "—"}
                   </p>
-                  <p>{Number(r.row_count ?? 0).toLocaleString()} rows</p>
+                  <p>
+                    {Number(r.day_count ?? 0).toLocaleString()} days with data
+                    {r.missing_dates?.length ? ` · ${r.missing_dates.length} missing` : ""}
+                  </p>
                 </div>
               ))}
             </div>
