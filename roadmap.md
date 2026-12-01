@@ -22,11 +22,11 @@
 - [x] Stage and test Sales/Trend and Google scope-gate query optimizations; 17 isolated/request tests pass.
 - [x] Correct Google source selection and Data Health error/coverage messages; document remaining live timeouts.
 - [x] Validate simulated timeout behavior and isolated November/YTD portfolio/community parity; document timings, sync inefficiencies and rollback.
-- [ ] Activate staged readers and finish lightweight Overview wiring — blocked on Cam's database approval.
+- [x] Activate staged readers and finish lightweight Overview wiring — approved and completed Dec 1.
 - [x] Approved readers activated; Overview uses lightweight headlines (live: headlines 2.4s, trend 2.8s, GA4 0.1s).
-- [ ] Search Console coverage still ~10s (over 8s limit); full Sales summary ~16s — need Cam decision on next optimization.
-- [ ] Publish — awaiting Cam approval.
-- [ ] Publish only after review and explicit approval — not authorized.
+- [x] Approved remaining optimizations: GSC date coverage ~0.13s; Sales lite ~0.7s November / ~2.3s YTD portfolio.
+- [x] Confirm updated reporting frontend is served in production (Dec 1 read-only smoke test).
+- [x] Document deferred current-occupancy cost, Journey full-summary cost and WelcomeHome full-refresh/write inefficiencies; no further development in this task. See .lovable/reviews/reporting-performance/production-smoke-2026-12-01.md, including rendering warnings and Overview display limitations.
 
 ## Not started
 - [ ] Reconcile capacity basis individually for Belmare, The Esther, The Rawlin, Vineyard Henderson
@@ -65,4 +65,4 @@
 
 - Sep 1, 2026 care-type rows (new import) differ by 1 space from preserved Sep 1 community rows at Middlefield Oaks, Sonnet Hill and The Woodlake; awaiting Cam decision after his Sep 1 reconciliation.
 - [x] Reporting performance: GSC coverage without row counts, Sales lite summary + shared occupancy, activity covering index (Dec 1). See .lovable/reviews/reporting-performance/report.md
-- [ ] Publish reporting performance changes — awaiting Cam's approval.
+- [x] Updated reporting production deployment verified Dec 1; December forecast Wednesday headers also confirmed.
