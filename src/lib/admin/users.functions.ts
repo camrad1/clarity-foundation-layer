@@ -210,7 +210,7 @@ export const createOrgUser = createServerFn({ method: "POST" })
       // page — the invited person has no password yet.
       const invite = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
         data: metadata,
-        ...(data.redirectTo ? { redirectTo: data.redirectTo } : {}),
+        ...(safeRedirect(data.redirectTo) ? { redirectTo: safeRedirect(data.redirectTo) } : {}),
       });
       if (invite.data?.user && !invite.error) {
         userId = invite.data.user.id;
@@ -413,7 +413,7 @@ export const sendMagicSignInLink = createServerFn({ method: "POST" })
       email,
       options: {
         shouldCreateUser: false,
-        ...(data.redirectTo ? { emailRedirectTo: data.redirectTo } : {}),
+        ...(safeRedirect(data.redirectTo) ? { emailRedirectTo: safeRedirect(data.redirectTo) } : {}),
       },
     });
     if (error) throw new Error(error.message);
@@ -494,4 +494,25 @@ function generateTemporaryPassword() {
   const bytes = new Uint8Array(18);
   crypto.getRandomValues(bytes);
   return `${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("")}!7`;
+}
+
+/** Only allow email-link redirects back to this app's own hosts. */
+function safeRedirect(value?: string): string | undefined {
+  if (!value) return undefined;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("Invalid redirect URL");
+  }
+  const host = url.hostname.toLowerCase();
+  const ok =
+    (url.protocol === "https:" &&
+      (host === "clarityiq.life" ||
+        host.endsWith(".clarityiq.life") ||
+        host.endsWith(".lovable.app") ||
+        host.endsWith(".lovableproject.com"))) ||
+    (url.protocol === "http:" && (host === "localhost" || host === "127.0.0.1"));
+  if (!ok) throw new Error("Redirect URL is not allowed");
+  return url.toString();
 }

@@ -24,7 +24,9 @@ export function fmtDelta(value: number | null, opts?: { invert?: boolean }) {
 
 export function toCsv(headers: string[], rows: (string | number | null)[][]): string {
   const escape = (v: string | number | null) => {
-    const s = v === null || v === undefined ? "" : String(v);
+    let s = v === null || v === undefined ? "" : String(v);
+    // Neutralize spreadsheet formula triggers in text cells (numbers are left as-is).
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return [headers.map(escape).join(","), ...rows.map((r) => r.map(escape).join(","))].join("\n");
