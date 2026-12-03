@@ -198,6 +198,7 @@ export const createOrgUser = createServerFn({ method: "POST" })
       if (!firstName || !lastName) throw new Error("First and last name are required");
       const fullName = `${firstName} ${lastName}`;
 
+      const inviteRedirect = safeRedirect(data.redirectTo);
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const metadata = { first_name: firstName, last_name: lastName, full_name: fullName };
 
@@ -210,7 +211,7 @@ export const createOrgUser = createServerFn({ method: "POST" })
       // page — the invited person has no password yet.
       const invite = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
         data: metadata,
-        ...(safeRedirect(data.redirectTo) ? { redirectTo: safeRedirect(data.redirectTo) } : {}),
+        ...(inviteRedirect ? { redirectTo: inviteRedirect } : {}),
       });
       if (invite.data?.user && !invite.error) {
         userId = invite.data.user.id;
@@ -409,11 +410,12 @@ export const sendMagicSignInLink = createServerFn({ method: "POST" })
       .eq("id", data.userId)
       .maybeSingle();
     if (profile && profile.is_active === false) throw new Error("This user is inactive");
+    const magicRedirect = safeRedirect(data.redirectTo);
     const { error } = await supabaseAdmin.auth.signInWithOtp({
       email,
       options: {
         shouldCreateUser: false,
-        ...(safeRedirect(data.redirectTo) ? { emailRedirectTo: safeRedirect(data.redirectTo) } : {}),
+        ...(magicRedirect ? { emailRedirectTo: magicRedirect } : {}),
       },
     });
     if (error) throw new Error(error.message);
